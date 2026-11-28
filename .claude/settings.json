@@ -11,6 +11,8 @@
       "Bash(npm test*)",
       "Bash(npm run test*)",
       "Bash(npx jest*)",
+      "Bash(npx playwright test*)",
+      "Bash(npx expo serve*)",
       "Bash(npx eslint*)",
       "Bash(npx prettier --check*)",
       "Bash(npx tsc --noEmit*)",
