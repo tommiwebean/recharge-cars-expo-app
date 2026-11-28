@@ -68,10 +68,15 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/features/cars/api/bundledCars.ts', '**/__tests__/**'],
+    ignores: [
+      'src/features/cars/api/bundledCars.ts',
+      'src/features/cars/carRoutes.ts',
+      '**/__tests__/**',
+    ],
     rules: {
-      // One source for the cars at runtime: screens read them through the cars query, and only the
-      // bundled data source imports the file (AGENTS.md, Conventions).
+      // One source for the cars at runtime: screens read them through the cars query. Only the
+      // bundled data source and the build-time route data import the file (AGENTS.md,
+      // Conventions).
       'no-restricted-imports': [
         'error',
         {
