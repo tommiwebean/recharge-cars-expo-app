@@ -6,6 +6,9 @@ import { useState } from 'react';
 import { createQueryClient } from '@/config/queryClient';
 import { theme } from '@/theme';
 
+// A screen that fails to render shows an explanation and Try again, not a crash or a blank page.
+export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
+
 // A deep-linked car page opens on top of the car list, so the way back leads to the list.
 export const unstable_settings = { anchor: 'index' };
 

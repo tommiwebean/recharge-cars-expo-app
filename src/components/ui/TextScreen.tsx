@@ -22,8 +22,10 @@ export function TextScreen({ children }: Props) {
 }
 
 const styles = StyleSheet.create({
+  // The stack paints its screens, but the root error boundary shows a text screen outside it.
   safeArea: {
     flex: 1,
+    backgroundColor: theme.colors.background,
   },
   column: {
     width: '100%',
