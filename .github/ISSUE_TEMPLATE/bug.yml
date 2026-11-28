@@ -1,0 +1,38 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+      description: The steps that lead to the problem, and what you see.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Platforms
+      multiple: true
+      options:
+        - Web
+        - iOS
+        - Android
+    validations:
+      required: true
+  - type: input
+    id: wcag
+    attributes:
+      label: WCAG criterion
+      description: For an accessibility problem, the criterion it fails, such as 2.4.7.
+  - type: textarea
+    id: regression
+    attributes:
+      label: Regression test
+      description: The test that reproduces the bug and passes once it is fixed.
