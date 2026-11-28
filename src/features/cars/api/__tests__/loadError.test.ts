@@ -1,4 +1,4 @@
-import { CarsLoadError } from '../loadError';
+import { CarsLoadError, getLoadErrorKind } from '../loadError';
 
 describe('CarsLoadError', () => {
   it('is an Error with its kind and message', () => {
@@ -25,5 +25,21 @@ describe('CarsLoadError', () => {
     const cause = new TypeError('Network request failed');
 
     expect(new CarsLoadError('network', 'Loading the cars failed', { cause }).cause).toBe(cause);
+  });
+});
+
+describe('getLoadErrorKind', () => {
+  it('returns the kind of a car load error', () => {
+    expect(getLoadErrorKind(new CarsLoadError('timeout', 'Loading the cars took too long'))).toBe(
+      'timeout',
+    );
+  });
+
+  it.each([
+    ['an unexpected error', new TypeError('undefined is not a function')],
+    ['a thrown string', 'Loading failed'],
+    ['nothing', undefined],
+  ])('returns unknown for %s', (_name, error) => {
+    expect(getLoadErrorKind(error)).toBe('unknown');
   });
 });

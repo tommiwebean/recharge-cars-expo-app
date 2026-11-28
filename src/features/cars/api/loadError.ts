@@ -1,6 +1,9 @@
 /** How loading the cars failed; it decides the message the user sees and whether to retry. */
 type CarsLoadErrorKind = 'network' | 'timeout' | 'http' | 'invalid-data';
 
+/** The kind of any load failure: `unknown` for an error that the car loading did not classify. */
+export type LoadErrorKind = CarsLoadErrorKind | 'unknown';
+
 type Options = {
   /** The HTTP status of a response that was not successful. */
   status?: number;
@@ -19,4 +22,9 @@ export class CarsLoadError extends Error {
     this.kind = kind;
     this.status = status;
   }
+}
+
+/** Classifies any error, so that a screen can explain it without knowing where it came from. */
+export function getLoadErrorKind(error: unknown): LoadErrorKind {
+  return error instanceof CarsLoadError ? error.kind : 'unknown';
 }
