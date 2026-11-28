@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router';
+
 import { formatCarName } from './carNames';
 import type { Car } from './types';
 
@@ -17,4 +19,12 @@ export const CAR_LOAD_ERROR_TITLE = 'This car could not be loaded';
 export function carPageTitle(intent: CarPageIntent, car: Car): string {
   const name = formatCarName(car);
   return intent === 'learn' ? `Learn about ${name}` : `Shop ${name}`;
+}
+
+/**
+ * The address of a car's learn or shop page, the one place that builds it. A typed route, so a
+ * renamed route fails the typecheck instead of breaking the link.
+ */
+export function carPageHref(intent: CarPageIntent, id: string): Href {
+  return { pathname: intent === 'learn' ? '/learn/[id]' : '/shop/[id]', params: { id } };
 }
