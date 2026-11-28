@@ -1,5 +1,7 @@
 # Recharge Cars
 
+[![CI](https://github.com/tommiwebean/recharge-cars-expo-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tommiwebean/recharge-cars-expo-app/actions/workflows/ci.yml)
+
 > **Status: in development.** Progress is tracked on the
 > [project board](https://github.com/users/tommiwebean/projects/2) in milestone
 > [v1.0.0](https://github.com/tommiwebean/recharge-cars-expo-app/milestone/1).
@@ -46,7 +48,7 @@ Any lint warning fails `npm run lint`.
 ## How the work is done
 
 The work is planned as issues with acceptance criteria and test lists, built test-first on its own
-branch, reviewed by Codex and approved by the owner before it is merged.
+branch, checked by CI, reviewed by Codex and approved by the owner before it is merged.
 [AGENTS.md](AGENTS.md) describes the workflow and the conventions, and
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report issues.
 
