@@ -54,6 +54,11 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   context would read `+html.tsx` as a route.
 - A test of the window's width sets it with `Dimensions.set({ window: { ...window, width } })` and
   restores it afterwards.
+- A test of a component that measures itself fires the layout event:
+  `fireEvent(view, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } })`.
+- A test that an update does not render a component again wraps it in React's `Profiler` and
+  counts the `onRender` calls. To count a child component's renders, the test mocks its module with
+  `jest.fn(actual.Component)`, as `CarCarousel.test.tsx` does.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
 
@@ -70,6 +75,8 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   opts back in with `test.use({ reducedMotion: 'no-preference' })`.
 - Simulate network states with `page.route` (a request that never answers, an HTTP error, an
   aborted request, invalid JSON) instead of changing the app.
+- A check scrolls a React Native scroll view by setting the element's `scrollLeft`: React Native
+  Web replaces its `scrollTo` with React Native's.
 - A test that causes console errors on purpose, as a failed load logs one, names them with
   `test.use({ expectedConsoleError: /…/ })`: one pattern, with alternatives for several errors.
   Any other console error still fails the test.

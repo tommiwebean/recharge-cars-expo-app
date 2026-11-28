@@ -280,3 +280,11 @@ in this project: a one-line headline, what happened, and the fix.
 - **`renderRouter({ appDir, overrides })` reads `+html.tsx` as a route.** It failed with "Route
   nodes cannot start with the '+' character". _Fix:_ an in-memory context with the layout module,
   such as `renderRouter({ _layout: rootLayout, index: Screen })`.
+- **React Native Web replaces a scroll view's DOM `scrollTo`.** A browser check that called
+  `element.scrollTo({ left: 200 })` on the car row left it at 0: React Native Web gives the element
+  React Native's `scrollTo({ x, y, animated })`, which found no `x`. _Fix:_ browser checks scroll
+  the row by setting `scrollLeft`, which snaps as a scroll by the user does.
+- **React renders a component once more for an update to the state it already has.** The
+  carousel rendered again for a scroll within the stop that it had just reached: right after an
+  update, React cannot skip the next `setState` with the same value before it renders. _Fix:_
+  `useActiveStop` sets the state only when the stop changes, with the last stop in a ref.
