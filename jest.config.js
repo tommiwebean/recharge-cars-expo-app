@@ -22,5 +22,8 @@ module.exports = {
   coverageReporters: ['text-summary', 'lcov'],
   coverageThreshold: {
     global: { statements: 85, branches: 85, functions: 85, lines: 85 },
+    // Feature code carries the app's logic, so it is held to more. A path threshold also takes
+    // its files out of the global one.
+    './src/features/': { statements: 90, branches: 90, functions: 90, lines: 90 },
   },
 };
