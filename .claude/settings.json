@@ -5,6 +5,11 @@
   },
   "permissions": {
     "allow": [
+      "Bash(npm run typecheck*)",
+      "Bash(npm run lint*)",
+      "Bash(npm run format*)",
+      "Bash(npx eslint*)",
+      "Bash(npx prettier --check*)",
       "Bash(npx tsc --noEmit*)",
       "Bash(npx expo customize tsconfig.json)",
       "Bash(npx expo-doctor*)",

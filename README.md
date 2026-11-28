@@ -29,6 +29,18 @@ npx expo export -p web   # writes dist/
 npx expo serve           # serves dist/ and prints the local address
 ```
 
+## Scripts
+
+| Command               | What it does                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| `npm start`           | Development server; `w`, `i` and `a` open the web, iOS and Android |
+| `npm run typecheck`   | Generates the typed-route declarations, then runs `tsc` (strict)   |
+| `npm run lint`        | ESLint, including type-aware rules for promises and errors         |
+| `npm run format`      | Prettier, writing in place (`npm run format:check` only reports)   |
+| `npm run lint:unused` | Unused files, exports and dependencies (knip)                      |
+
+Any lint warning fails `npm run lint`.
+
 ## How the work is done
 
 The work is planned as issues with acceptance criteria and test lists, built test-first on its own

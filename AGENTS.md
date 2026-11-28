@@ -35,14 +35,17 @@ removed. Before writing code that touches an Expo or React Native API:
 
 ## Commands
 
-| Command                                                | Purpose                                                         |
-| ------------------------------------------------------ | --------------------------------------------------------------- |
-| `npm ci`                                               | Install the exact dependency versions from `package-lock.json`  |
-| `npm start`                                            | Development server; press `w` (web), `i` (iOS) or `a` (Android) |
-| `npx expo install <package>`                           | Add a package at the version that matches the Expo SDK          |
-| `npx expo customize tsconfig.json && npx tsc --noEmit` | Generate the typed-route declarations, then typecheck           |
-| `npx expo-doctor`                                      | Check the configuration and that the packages match the SDK     |
-| `npx expo export -p web`                               | Static web build into `dist/`                                   |
+| Command                      | Purpose                                                                                |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| `npm ci`                     | Install the exact dependency versions from `package-lock.json`                         |
+| `npm start`                  | Development server; press `w` (web), `i` (iOS) or `a` (Android)                        |
+| `npx expo install <package>` | Add a package at the version that matches the Expo SDK; `--dev` saves a dev dependency |
+| `npm run typecheck`          | Generate the typed-route declarations, then run `tsc`                                  |
+| `npm run lint`               | ESLint with the type-aware rules, over the whole repository; any warning fails         |
+| `npm run format`             | Format with Prettier, writing in place (`npm run format:check` only reports)           |
+| `npm run lint:unused`        | Unused files, exports and dependencies (knip): delete what it reports, never ignore it |
+| `npx expo-doctor`            | Check the configuration and that the packages match the SDK                            |
+| `npx expo export -p web`     | Static web build into `dist/`                                                          |
 
 Each issue that adds a tool adds its command here and to `/check-quality`.
 
