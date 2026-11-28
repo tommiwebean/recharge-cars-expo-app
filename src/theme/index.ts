@@ -24,6 +24,11 @@ const colors = {
   indicator: {
     /** The previous and next buttons, in the colour of the design's `chevron-circled.svg`. */
     control: '#333333',
+    /**
+     * A previous or next button at an end of the row. WCAG 1.4.11 asks nothing of a disabled
+     * control, but the button stays in sight, lighter than an enabled one (3.4:1).
+     */
+    controlDisabled: '#8c8c8c',
     /** The pagination dot of the cars in view. */
     dotActive: '#141414',
     /**
