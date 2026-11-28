@@ -34,6 +34,11 @@ const colors = {
     /** The keyboard focus ring (WCAG 2.4.7). */
     focusRing: '#1c6bba',
   },
+  /** Surfaces that carry no information, so no contrast minimum applies. */
+  decorative: {
+    /** The frame of a car image that is missing or failed to load. */
+    imagePlaceholder: '#ebebeb',
+  },
 } as const;
 
 /** Spacing in points, on a 4-point grid. */
