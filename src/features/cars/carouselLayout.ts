@@ -1,4 +1,4 @@
-import { breakpointFor } from '@/hooks/useBreakpoint';
+import { breakpointFor } from '@/theme/breakpoints';
 import { theme } from '@/theme';
 
 /** A desktop window shows this many cards across, as in the design. */
