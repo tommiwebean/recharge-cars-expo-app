@@ -247,3 +247,7 @@ in this project: a one-line headline, what happened, and the fix.
 - **`renderRouter` leaves out the head provider that the app's entry adds.** `expo-router/head`
   failed in a web test with "Cannot read properties of undefined (reading 'add')". _Fix:_
   `renderRouter(routes, { wrapper: Head.Provider })`.
+- **React Native Web cannot render a focusable button with `aria-disabled`.** A busy button lost
+  its `aria-disabled` in the web test: React Native Web's Pressable replaces it with its own
+  `disabled`, and a disabled button gets the native `disabled` attribute and `tabindex="-1"`,
+  which drops the focus. _Fix:_ `Button.web.tsx` is a plain `<button>` with `aria-disabled`.
