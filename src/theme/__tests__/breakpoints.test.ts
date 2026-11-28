@@ -1,4 +1,4 @@
-import { breakpointFor } from '../useBreakpoint';
+import { breakpointFor } from '../breakpoints';
 
 describe('breakpointFor', () => {
   it.each([
