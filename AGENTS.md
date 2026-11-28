@@ -136,8 +136,8 @@ Rules:
 - **Hydration rule.** The web build is pre-rendered without a window, so nothing that depends on
   the window width or the URL's search parameters renders before the data has loaded. Loading,
   error and not-found states never depend on the width.
-- Every constant has one definition, next to its owner; colours, spacing, type and breakpoints
-  come from the theme.
+- Every constant has one definition, next to its owner; colours, spacing, type, breakpoints, sizes
+  and motion come from the theme (`src/theme`).
 - Expo and native packages are added with `npx expo install`, and the app keeps running in
   Expo Go: no package whose native code Expo Go does not include.
 - `ios/` and `android/` are generated (Continuous Native Generation) and never committed; native
@@ -164,7 +164,9 @@ The target is WCAG 2.2 level AA on the web, iOS and Android.
   visible texts such as LEARN and SHOP name their car, and the accessible name contains the
   visible text (2.4.4, 2.5.3).
 - Text has a contrast of at least 4.5:1; icons, focus indicators and state indicators at least
-  3:1 (1.4.3, 1.4.11). Information never relies on colour alone (1.4.1).
+  3:1 (1.4.3, 1.4.11). A test checks every text and indicator colour of the theme against its
+  background, so colours come only from `src/theme`. Information never relies on colour alone
+  (1.4.1).
 - On the web, everything works with the keyboard in visual order, with a visible focus indicator
   that is never hidden (2.1.1, 2.4.3, 2.4.7, 2.4.11).
 - Swiping always has a single-tap alternative (2.5.7). Touch targets are 44 × 44 pt, and never
