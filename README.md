@@ -56,9 +56,12 @@ branch, checked by CI, reviewed by Codex and approved by the owner before it is 
 ## Source and disclaimer
 
 The brief and the design come from the
-[original test repository](https://github.com/volvo-cars/god-frontend-code-test). This project is
-not affiliated with, endorsed by or sponsored by Volvo Cars. Volvo and the car model names are
-trademarks of their owners.
+[original test repository](https://github.com/volvo-cars/god-frontend-code-test). The car data
+(`public/api/cars.json`) and the car images (`assets/images/cars/`) are copied unchanged from it, at
+commit
+[`f58075f`](https://github.com/volvo-cars/god-frontend-code-test/tree/f58075feb67e2130864ca3f21543d8a034431069).
+This project is not affiliated with, endorsed by or sponsored by Volvo Cars. Volvo and the car
+model names are trademarks of their owners.
 
 ## Licence
 

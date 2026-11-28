@@ -1,2 +1,4 @@
 # Prettier also skips everything in .gitignore.
 package-lock.json
+# Kept byte for byte as in the original test repository.
+public/api/cars.json
