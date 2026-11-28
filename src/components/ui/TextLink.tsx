@@ -5,15 +5,20 @@ import { theme } from '@/theme';
 
 import { inAppLinkRole } from './inAppLinkRole';
 
-type Props = { href: Href; children: string };
+type Props = {
+  href: Href;
+  children: string;
+  /** Returns to the screen of `href` that is already on the stack, instead of adding another. */
+  dismissTo?: boolean;
+};
 
 /**
  * A link to another screen of the app, named by its text. It is underlined, so it does not rely on
  * colour alone (WCAG 1.4.1), and its target is that of a control.
  */
-export function TextLink({ href, children }: Props) {
+export function TextLink({ href, children, dismissTo = false }: Props) {
   return (
-    <Link href={href} asChild role={inAppLinkRole}>
+    <Link href={href} asChild role={inAppLinkRole} dismissTo={dismissTo}>
       <Pressable style={styles.target}>
         <Text style={styles.label}>{children}</Text>
       </Pressable>

@@ -6,6 +6,9 @@ import { useState } from 'react';
 import { createQueryClient } from '@/config/queryClient';
 import { theme } from '@/theme';
 
+// A deep-linked car page opens on top of the car list, so the way back leads to the list.
+export const unstable_settings = { anchor: 'index' };
+
 // The design has no navigation bar on any platform: each screen brings its own heading.
 export default function RootLayout() {
   // One client per app instance, so the static render of one page never shares a cache with
