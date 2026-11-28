@@ -70,6 +70,9 @@ paths:
   readable width.
 - Nothing renders from the window width or the URL's search parameters before the data has
   loaded (the hydration rule in `AGENTS.md`).
+- The car row's geometry, from the card width to the snap stops, comes from `carouselLayout`
+  (`src/features/cars/carouselLayout.ts`), where tests cover every width. A component never
+  computes a scroll offset of its own.
 - With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array.
 
 ## Platforms
