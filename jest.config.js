@@ -15,6 +15,12 @@ module.exports = {
       displayName: 'web',
       preset: 'jest-expo/web',
       testMatch: ['**/?(*.)+(spec|test).web.[jt]s?(x)'],
+      moduleNameMapper: {
+        ...shared.moduleNameMapper,
+        // React Native 0.87 dropped this package, which react-native-svg still imports on the web.
+        // Expo's Metro resolves it to React Native Web's registry until SDK 59; Jest needs the same.
+        '^@react-native/assets-registry/registry(\\.js)?$': 'react-native-web/asset-registry',
+      },
     },
   ],
   // Coverage settings only work at the root; projects ignore them.
