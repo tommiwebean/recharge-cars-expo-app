@@ -176,6 +176,8 @@ The target is WCAG 2.2 level AA on the web, iOS and Android.
 - Status messages are announced without moving focus (4.1.3).
 - Motion follows the system's reduced-motion setting.
 - A deliberate departure from the design for accessibility has a comment naming the WCAG criterion.
+- `.claude/rules/ui-components.md` has the rules for building components: roles, names, targets
+  and platform files.
 
 ## Design principles
 
@@ -238,3 +240,10 @@ in this project: a one-line headline, what happened, and the fix.
 - **A failed query refetched on window focus despite `staleTime: Infinity`.** TanStack Query counts
   a query without data as stale whatever its stale time. _Fix:_ `staleTime: 'static'`, which turns
   off every automatic refetch; `networkMode: 'always'` already turns off the refetch on reconnect.
+- **react-native-svg's web build imports a package that React Native 0.87 dropped.** The web Jest
+  project failed with "Cannot find module '@react-native/assets-registry/registry'", although the
+  web export worked: Expo's Metro resolves that import to React Native Web's registry. _Fix:_ the
+  same mapping in the web project's `moduleNameMapper` in `jest.config.js`, until Expo SDK 59.
+- **`renderRouter` leaves out the head provider that the app's entry adds.** `expo-router/head`
+  failed in a web test with "Cannot read properties of undefined (reading 'add')". _Fix:_
+  `renderRouter(routes, { wrapper: Head.Provider })`.

@@ -28,9 +28,14 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   renders real DOM elements into jsdom, so the test checks what a browser gets (`<h1>`, `<a href>`,
   `aria-pressed`, `alt=""`).
 - The platform suffix comes after `test`; `Foo.web.test.tsx` would run in both projects.
-- Web tests render leaf components. A screen, Expo Router's `Head` or `useLocalSearchParams` needs
-  a route tree, so those are covered in the iOS project with `expo-router/testing-library` and in
-  the browser tests.
+- Web tests render components with React Testing Library; Expo Router's `Link` renders on its own.
+  Anything that needs a route tree, such as `Head` or `useLocalSearchParams`, renders through
+  `renderRouter` from `expo-router/testing-library` instead. That renders with React Native Testing
+  Library rather than into the DOM, so in the web project it checks effects such as
+  `document.title`. Give `Head` the provider that the app's entry adds:
+  `renderRouter(routes, { wrapper: Head.Provider })`.
+- On the web, a component in the safe area (`TextScreen`) needs the `SafeAreaProvider` that Expo
+  Router gives the app; web tests add one with Expo Router's zero metrics.
 
 ## Conventions
 
