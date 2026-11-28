@@ -32,6 +32,19 @@ paths:
 - Content that only assistive technology needs goes in `VisuallyHidden`, never behind
   `opacity: 0` or `display: none`.
 - Headings use `Heading` with a level, and a screen has one level-1 heading.
+- A button is a `Button`. While busy it is `aria-disabled`, never `disabled`, so the focus stays on
+  it (2.4.3), and it ignores presses itself. On the web it is a plain `<button>`, because React
+  Native Web renders a disabled button with the native `disabled` attribute.
+
+## Status messages
+
+- A message that appears without moving the focus reaches screen readers on every platform
+  (4.1.3): on the web through a live region (`role="alert"` or `role="status"`), and on iOS and
+  Android through `announce()`, because they ignore those roles.
+- A live region announces content that is inserted or changed. To announce the same message again,
+  such as a retry that failed, give the region a new `key`, never the control that has the focus.
+- A failed load is a `LoadError`. The screen gives it the message and the hint; it keeps the error
+  on screen while a retry runs.
 
 ## Layout
 
