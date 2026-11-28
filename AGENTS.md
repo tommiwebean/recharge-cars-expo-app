@@ -35,17 +35,20 @@ removed. Before writing code that touches an Expo or React Native API:
 
 ## Commands
 
-| Command                      | Purpose                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `npm ci`                     | Install the exact dependency versions from `package-lock.json`                         |
-| `npm start`                  | Development server; press `w` (web), `i` (iOS) or `a` (Android)                        |
-| `npx expo install <package>` | Add a package at the version that matches the Expo SDK; `--dev` saves a dev dependency |
-| `npm run typecheck`          | Generate the typed-route declarations, then run `tsc`                                  |
-| `npm run lint`               | ESLint with the type-aware rules, over the whole repository; any warning fails         |
-| `npm run format`             | Format with Prettier, writing in place (`npm run format:check` only reports)           |
-| `npm run lint:unused`        | Unused files, exports and dependencies (knip): delete what it reports, never ignore it |
-| `npx expo-doctor`            | Check the configuration and that the packages match the SDK                            |
-| `npx expo export -p web`     | Static web build into `dist/`                                                          |
+| Command                       | Purpose                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `npm ci`                      | Install the exact dependency versions from `package-lock.json`                         |
+| `npm start`                   | Development server; press `w` (web), `i` (iOS) or `a` (Android)                        |
+| `npx expo install <package>`  | Add a package at the version that matches the Expo SDK; `--dev` saves a dev dependency |
+| `npm run typecheck`           | Generate the typed-route declarations, then run `tsc`                                  |
+| `npm run lint`                | ESLint with the type-aware rules, over the whole repository; any warning fails         |
+| `npm run format`              | Format with Prettier, writing in place (`npm run format:check` only reports)           |
+| `npm run lint:unused`         | Unused files, exports and dependencies (knip): delete what it reports, never ignore it |
+| `npm test`                    | Jest: the iOS project and the web project (see `.claude/rules/tests.md`)               |
+| `npx jest <path> -t "<name>"` | Run one test, for example to see it fail before writing the code                       |
+| `npm run test:coverage`       | The tests with coverage; fails below the thresholds in `jest.config.js`                |
+| `npx expo-doctor`             | Check the configuration and that the packages match the SDK                            |
+| `npx expo export -p web`      | Static web build into `dist/`                                                          |
 
 Each issue that adds a tool adds its command here and to `/check-quality`.
 
@@ -92,8 +95,9 @@ Rules:
 - A bug fix starts with a regression test that reproduces the bug.
 - Tests find elements by role and accessible name, the way assistive technology does.
 - Error cases are part of every test list.
-- Test files sit in `__tests__/` next to the code. `Foo.test.tsx` runs against React Native;
-  `Foo.test.web.tsx` runs against the web DOM.
+- Test files sit in `__tests__/` next to the code. `Foo.test.tsx` runs against React Native
+  (React Native Testing Library); `Foo.test.web.tsx` runs against the web DOM (React Testing
+  Library in jsdom). `.claude/rules/tests.md` has the details.
 - Configuration, scaffolding and styling have no behaviour to drive with a test. They are verified
   with the checks and on the platforms, and the pull request says so.
 - The pull request's test plan maps each acceptance criterion to its test and shows the failing
@@ -201,3 +205,6 @@ in this project: a one-line headline, what happened, and the fix.
   `exp://127.0.0.1:8081` showed a project that had been served from that address before, and Metro
   never received a bundle request. _Fix:_ open `exp://10.0.2.2:8081`, the emulator's address for
   the host, or force-stop Expo Go (`adb shell am force-stop host.exp.exponent`) first.
+- **TypeScript 6 no longer includes `@types/*` packages on its own.** The tests ran, but
+  `npm run typecheck` could not find `describe`, `it` or `expect`. _Fix:_ `"types": ["jest"]` in
+  `tsconfig.json`; add any other package that provides global types there too.

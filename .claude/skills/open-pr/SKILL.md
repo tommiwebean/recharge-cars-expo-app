@@ -12,8 +12,7 @@ description: Push the current branch, open or update its pull request, wait for 
 - `git fetch origin && git rebase origin/main`.
 - `/check-quality` passes.
 - Every commit passes on its own:
-  `git rebase --exec 'npm run typecheck && npm run lint' origin/main`
-  (the issue that adds unit tests extends this command with them).
+  `git rebase --exec 'npm run typecheck && npm run lint && npx jest --ci' origin/main`.
 
 ## 2. Push and open
 
