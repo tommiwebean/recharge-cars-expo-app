@@ -36,16 +36,27 @@ paths:
 - An image that only decorates, such as a car's image under a heading that names the car, sits in
   a `View` with `aria-hidden`, and gets `accessibilityLabel=""`: expo-image turns that into
   `alt=""` on the web. An image that fails to load shows a placeholder in the same frame.
-- Headings use `Heading` with a level, and a screen has one level-1 heading.
+- Headings use `Heading` with a level, and a screen has one level-1 heading. When the design shows
+  none, as on the car list, the heading is in `VisuallyHidden`.
 - A button is a `Button`. While busy it is `aria-disabled`, never `disabled`, so the focus stays on
   it (2.4.3), and it ignores presses itself. On the web it is a plain `<button>`, because React
   Native Web renders a disabled button with the native `disabled` attribute.
+
+## Loading
+
+- A loading state that is pre-rendered, such as the car list's skeleton, is shaped like its
+  content but has fixed sizes and clips rather than scrolls, so it never depends on the width.
+- Assistive technology gets one named progress indicator for it (`role="progressbar"` and a
+  label), with the shapes hidden.
 
 ## Status messages
 
 - A message that appears without moving the focus reaches screen readers on every platform
   (4.1.3): on the web through a live region (`role="alert"` or `role="status"`), and on iOS and
   Android through `announce()`, because they ignore those roles.
+- A message that is not an error, such as an empty result, is a `StatusMessage`. Render it in
+  every state, empty until there is a message: a browser announces text that arrives in a status
+  region already on the page, not a region inserted with its text.
 - A live region announces content that is inserted or changed. To announce the same message again,
   such as a retry that failed, give the region a new `key`, never the control that has the focus.
 - A failed load is a `LoadError`. The screen gives it the message and the hint; it keeps the error

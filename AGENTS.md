@@ -271,3 +271,12 @@ in this project: a one-line headline, what happened, and the fix.
 - **In zsh, a loop variable named `path` replaces `PATH`.** A `for path in …` loop left the shell
   without `curl`, `head` or `pkill`, and a server kept running. _Fix:_ give the variable another
   name, such as `route`.
+- **A custom `+html.tsx` in Expo SDK 58 has to place the document's nodes.** With only
+  `{children}`, every exported page lost its `<title>`, its styles and its scripts, and never
+  started. _Fix:_ render `useServerDocumentContext()`'s `headNodes` in `<head>` and `bodyNodes`
+  after the page, as `src/app/+html.tsx` does.
+- **Playwright's `javaScriptEnabled: false` does not show `<noscript>` content in Chromium.** The
+  message was in the HTML but not on the page. _Fix:_ the browser test checks the served HTML.
+- **`renderRouter({ appDir, overrides })` reads `+html.tsx` as a route.** It failed with "Route
+  nodes cannot start with the '+' character". _Fix:_ an in-memory context with the layout module,
+  such as `renderRouter({ _layout: rootLayout, index: Screen })`.
