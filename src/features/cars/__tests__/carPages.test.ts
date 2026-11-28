@@ -1,5 +1,5 @@
 import { formatCarName } from '../carNames';
-import { carPageTitle } from '../carPages';
+import { carPageHref, carPageTitle } from '../carPages';
 import type { Car } from '../types';
 
 const xc40PureElectric: Car = {
@@ -34,5 +34,14 @@ describe('carPageTitle', () => {
     expect(carPageTitle('learn', xc40PureElectric)).not.toBe(
       carPageTitle('learn', xc40PlugInHybrid),
     );
+  });
+});
+
+describe('carPageHref', () => {
+  it.each([
+    ['learn', '/learn/[id]'],
+    ['shop', '/shop/[id]'],
+  ] as const)('addresses the %s page of a car by its id', (intent, pathname) => {
+    expect(carPageHref(intent, 'xc40-bev')).toEqual({ pathname, params: { id: 'xc40-bev' } });
   });
 });
