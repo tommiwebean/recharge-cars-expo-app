@@ -5,11 +5,23 @@ import { LoadError } from '../LoadError';
 
 jest.mock('../announce');
 
-const MESSAGE = 'The cars could not be loaded.';
+const MESSAGE = 'The cars could not be loaded';
 const HINT = 'Check your connection and try again.';
 
-function loadError({ retrying = false, onRetry = jest.fn() } = {}) {
-  return <LoadError message={MESSAGE} hint={HINT} retrying={retrying} onRetry={onRetry} />;
+function loadError({
+  retrying = false,
+  onRetry = jest.fn(),
+  headingLevel = undefined as 1 | 2 | undefined,
+} = {}) {
+  return (
+    <LoadError
+      message={MESSAGE}
+      hint={HINT}
+      retrying={retrying}
+      onRetry={onRetry}
+      headingLevel={headingLevel}
+    />
+  );
 }
 
 beforeEach(() => {
@@ -39,7 +51,7 @@ describe('LoadError', () => {
     await rerender(loadError());
 
     expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith(`${MESSAGE} ${HINT}`);
+    expect(announce).toHaveBeenCalledWith(`${MESSAGE}. ${HINT}`);
   });
 
   it('keeps the error on screen with a busy button while a retry runs', async () => {
@@ -57,5 +69,11 @@ describe('LoadError', () => {
 
     await rerender(loadError());
     expect(announce).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the message as the page heading when it is the whole page', async () => {
+    await render(loadError({ headingLevel: 1 }));
+
+    expect(screen.getByRole('heading', { name: MESSAGE })).toBeOnTheScreen();
   });
 });
