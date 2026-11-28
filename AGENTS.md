@@ -262,3 +262,12 @@ in this project: a one-line headline, what happened, and the fix.
 - **`generateMetadata` titles only the pre-rendered page.** After "Back to all cars", the browser
   showed the list with the car page's title still in the tab. _Fix:_ every screen renders
   `DocumentTitle`, the home page included.
+- **The web export leaves out the not-found route's metadata.** `+not-found.html` had no `<title>`,
+  with `generateMetadata` and with `Head` alike. _Fix:_ the not-found page sets its title with
+  `DocumentTitle` in the browser, and its text says what happened without JavaScript.
+- **`npx expo serve` answers an unknown address with a bare 404.** It serves files only, never
+  `+not-found.html` or a dynamic route's template page. _Fix:_ browser tests load `/+not-found`
+  itself; `.claude/rules/routes.md` says what a real host has to do.
+- **In zsh, a loop variable named `path` replaces `PATH`.** A `for path in …` loop left the shell
+  without `curl`, `head` or `pkill`, and a server kept running. _Fix:_ give the variable another
+  name, such as `route`.
