@@ -1,0 +1,23 @@
+name: Task
+description: Tooling, configuration, documentation or maintenance
+labels: [chore]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What the task achieves and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: '- [ ] …'
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How it is verified
+      description: A change without behaviour is verified with checks or on the platforms. Name them.
