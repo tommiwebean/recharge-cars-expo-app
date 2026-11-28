@@ -31,6 +31,9 @@ paths:
   description that names its car (2.4.4).
 - An icon that only decorates sits in a React Native `View` with `aria-hidden`. React Native turns
   that into the iOS and Android properties on its own views only, not on react-native-svg's.
+- A role that a platform has no counterpart for, or presents as something else, is set on the web
+  only (`Platform.select`). The carousel's region and list roles are: iOS has none, and Android
+  would present the row as a list instead of a horizontal scroll view.
 - Content that only assistive technology needs goes in `VisuallyHidden`, never behind
   `opacity: 0` or `display: none`.
 - An image that only decorates, such as a car's image under a heading that names the car, sits in
@@ -72,7 +75,8 @@ paths:
   loaded (the hydration rule in `AGENTS.md`).
 - The car row's geometry, from the card width to the snap stops, comes from `carouselLayout`
   (`src/features/cars/carouselLayout.ts`), where tests cover every width. A component never
-  computes a scroll offset of its own.
+  computes a scroll offset of its own, and the width comes from `CarBrowser`, which measures it,
+  never from the window.
 - With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array.
 
 ## Platforms
