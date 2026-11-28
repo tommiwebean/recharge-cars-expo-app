@@ -13,10 +13,12 @@ again from the top.
 3. **Format.** `npm run format:check`. If it fails, run `npm run format` and list the files it
    changed.
 4. **Unused code.** `npm run lint:unused`. Delete what knip reports instead of ignoring it.
-5. **Expo configuration and package versions.** `npx expo-doctor`.
-6. **Static web build.** `npx expo export -p web`.
+5. **Unit tests with coverage.** `npm run test:coverage -- --ci` (both Jest projects; fails below
+   the coverage thresholds).
+6. **Expo configuration and package versions.** `npx expo-doctor`.
+7. **Static web build.** `npx expo export -p web`.
 
-Each issue that adds a tool (unit tests, browser tests) adds its step here.
+The issue that adds the browser tests adds its step here.
 
 Report a table with one row per check: passed, failed (with the first error) or skipped (with the
 reason). Never report a check as passed unless its command ran in this session and exited with 0.
