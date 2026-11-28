@@ -1,0 +1,66 @@
+name: CI
+
+# No `paths` filters: a required check has to report on every pull request, or the merge waits
+# forever for a check that never runs.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its outdated run; runs on main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Unused files, exports and dependencies
+        run: npm run lint:unused
+
+      - name: Unit tests with coverage thresholds
+        run: npm run test:coverage -- --ci
+
+      # Offline, so the check compares against the SDK versions bundled with the CLI instead of
+      # asking Expo's servers, which could fail this required job without any change to the code.
+      - name: Expo packages match the SDK
+        run: npx expo install --check
+        env:
+          EXPO_OFFLINE: '1'
+
+      - name: Build the static web export
+        run: npx expo export -p web
+
+      - name: Upload the web export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-export
+          path: dist/
+          retention-days: 3
