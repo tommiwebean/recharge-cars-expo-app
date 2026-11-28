@@ -59,6 +59,14 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
 - A test that an update does not render a component again wraps it in React's `Profiler` and
   counts the `onRender` calls. To count a child component's renders, the test mocks its module with
   `jest.fn(actual.Component)`, as `CarCarousel.test.tsx` does.
+- Queries leave out elements hidden from assistive technology. A test that checks a hidden
+  element, such as an icon, passes `{ includeHiddenElements: true }`.
+- Jest's `ScrollView` mock puts its methods on the prototype, so a test of where a control scrolls
+  the row spies on `ScrollView.prototype.scrollTo`.
+- A test of reduced motion mocks `AccessibilityInfo.isReduceMotionEnabled` on iOS and Android, and
+  stubs `window.matchMedia` on the web, which jsdom lacks.
+- A web test of where the focus goes makes `focus()` skip disabled elements, as browsers do: jsdom
+  focuses a disabled button that has a `tabindex`, and React Native Web gives it one.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
 

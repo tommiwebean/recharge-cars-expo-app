@@ -44,6 +44,11 @@ paths:
 - A button is a `Button`. While busy it is `aria-disabled`, never `disabled`, so the focus stays on
   it (2.4.3), and it ignores presses itself. On the web it is a plain `<button>`, because React
   Native Web renders a disabled button with the native `disabled` attribute.
+- A button that shows only an icon is an `IconButton`: its label names it, and the icon is hidden.
+  A button whose action is not available, such as Next cars at the end of the row, is `disabled`.
+  On the web a disabled button leaves the focus order, so a press that disables its own button
+  hands the focus to another control with `useFocusHandover` (2.4.3). The handover waits for the
+  render that disables the button, because the other control may be disabled until then.
 
 ## Loading
 
@@ -78,6 +83,11 @@ paths:
   computes a scroll offset of its own, and the width comes from `CarBrowser`, which measures it,
   never from the window.
 - With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array.
+
+## Motion
+
+- Motion follows `useReduceMotion` (`src/hooks`): with reduced motion, a scroll that a control
+  starts jumps to its end instead of animating.
 
 ## Platforms
 

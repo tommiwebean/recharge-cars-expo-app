@@ -288,3 +288,11 @@ in this project: a one-line headline, what happened, and the fix.
   carousel rendered again for a scroll within the stop that it had just reached: right after an
   update, React cannot skip the next `setState` with the same value before it renders. _Fix:_
   `useActiveStop` sets the state only when the stop changes, with the last stop in a ref.
+- **React Native 0.88's `ScrollView` is a function component.** A ref typed
+  `useRef<ScrollView>(null)` failed the typecheck: "Property 'scrollTo' does not exist". _Fix:_
+  type the ref with `ScrollViewInstance` from `react-native`.
+- **jsdom focuses a disabled button that has a `tabindex`.** A web test of the focus passed
+  against a bug that lost the focus in the browser: React Native Web gives a disabled button
+  `tabindex="-1"`, and jsdom then lets `focus()` land on it, which a browser never does. _Fix:_
+  web tests of the focus make `focus()` skip disabled elements, as `CarCarousel.test.web.tsx`
+  does, and a browser test checks the same path.
