@@ -8,13 +8,15 @@ description: Run the same checks as CI locally and report the result of each one
 Run the checks from the repository root in this order. Stop at the first failure, fix it and start
 again from the top.
 
-1. **Typecheck.** `npx expo customize tsconfig.json && npx tsc --noEmit` (the first command
-   generates the typed-route declarations that `tsc` needs).
-2. **Expo configuration and package versions.** `npx expo-doctor`.
-3. **Static web build.** `npx expo export -p web`.
+1. **Typecheck.** `npm run typecheck` (generates the typed-route declarations, then runs `tsc`).
+2. **Lint.** `npm run lint`. Fix the code; never disable a rule to pass.
+3. **Format.** `npm run format:check`. If it fails, run `npm run format` and list the files it
+   changed.
+4. **Unused code.** `npm run lint:unused`. Delete what knip reports instead of ignoring it.
+5. **Expo configuration and package versions.** `npx expo-doctor`.
+6. **Static web build.** `npx expo export -p web`.
 
-Each issue that adds a tool (linting, formatting, unused code, unit tests, browser tests) adds its
-step here.
+Each issue that adds a tool (unit tests, browser tests) adds its step here.
 
 Report a table with one row per check: passed, failed (with the first error) or skipped (with the
 reason). Never report a check as passed unless its command ran in this session and exited with 0.

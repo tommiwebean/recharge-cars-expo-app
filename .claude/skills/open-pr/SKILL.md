@@ -12,8 +12,8 @@ description: Push the current branch, open or update its pull request, wait for 
 - `git fetch origin && git rebase origin/main`.
 - `/check-quality` passes.
 - Every commit passes on its own:
-  `git rebase --exec 'npx expo customize tsconfig.json && npx tsc --noEmit' origin/main`
-  (each issue that adds unit tests extends this command with them).
+  `git rebase --exec 'npm run typecheck && npm run lint' origin/main`
+  (the issue that adds unit tests extends this command with them).
 
 ## 2. Push and open
 
