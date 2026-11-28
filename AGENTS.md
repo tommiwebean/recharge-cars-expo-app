@@ -259,3 +259,6 @@ in this project: a one-line headline, what happened, and the fix.
 - **Playwright reads an array given to `test.use` as a fixture tuple.** An array of expected
   console errors became its first pattern, and the fixture failed with "… .some is not a
   function". _Fix:_ the `expectedConsoleError` option takes one pattern with alternatives.
+- **`generateMetadata` titles only the pre-rendered page.** After "Back to all cars", the browser
+  showed the list with the car page's title still in the tab. _Fix:_ every screen renders
+  `DocumentTitle`, the home page included.
