@@ -31,6 +31,10 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['src/lib/logError.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       // Type information for the rules below; the Expo config parses TypeScript without it.
