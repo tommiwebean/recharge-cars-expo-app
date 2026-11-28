@@ -86,6 +86,22 @@ Rules:
   `@codex review` comment.
 - Everything in this repository is written in English.
 
+### Continuous integration
+
+- **`verify`** (`.github/workflows/ci.yml`, required) runs on every pull request and push to
+  `main`: `npm ci`, typecheck, lint, the format check, knip, the unit tests with coverage, the SDK
+  version check (`EXPO_OFFLINE=1 npx expo install --check`) and the static web export, which it
+  uploads for later jobs.
+- **`health`** (`.github/workflows/health.yml`, not required) runs the runtime dependency audit
+  (`npm audit --omit=dev --audit-level=high`) and `npx expo-doctor` on pull requests and every
+  week. Both depend on online services, so they inform rather than block.
+- A workflow with a required job never gets `paths` filters: a required check that does not run
+  blocks the merge.
+- Actions are pinned to a full commit SHA with the version in a comment. Dependabot updates them
+  weekly and opens pull requests for npm security fixes; those pull requests go through the same
+  review and approval, between tickets.
+- CodeQL's default setup scans the JavaScript, TypeScript and workflow code on every pull request.
+
 ## Test-driven development
 
 - Behaviour is driven by a test: write the test, run only that test and see it fail for the
