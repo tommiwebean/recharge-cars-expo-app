@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 
 import { createQueryClient } from '@/config/queryClient';
+import { theme } from '@/theme';
 
 // The design has no navigation bar on any platform: each screen brings its own heading.
 export default function RootLayout() {
@@ -13,7 +14,14 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          // React Navigation paints screens light grey (#f2f2f2), against which the secondary text
+          // falls below 4.5:1; every screen sits on the theme's background instead.
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      />
       <StatusBar style="dark" />
     </QueryClientProvider>
   );
