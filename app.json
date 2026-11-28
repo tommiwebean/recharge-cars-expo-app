@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "recharge-cars-expo-app",
+    "name": "Recharge Cars",
     "slug": "recharge-cars-expo-app",
     "version": "1.0.0",
     "scheme": "rechargecars",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.tommiwebean.rechargecars"
     },
     "android": {
+      "package": "io.github.tommiwebean.rechargecars",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -28,6 +30,9 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "updates": {
+      "enabled": false
     }
   }
 }
