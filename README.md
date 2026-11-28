@@ -31,6 +31,14 @@ npx expo export -p web   # writes dist/
 npx expo serve           # serves dist/ and prints the local address
 ```
 
+### Configuration
+
+By default, the web app fetches `/api/cars.json`, served from `public/`, and the iOS and Android
+apps read the same file bundled with the app, because a native app has no web origin to fetch
+from. To load the cars from another URL on every platform, copy `.env.example` to `.env` and set
+`EXPO_PUBLIC_CARS_API_URL` to an absolute http(s) URL. `EXPO_PUBLIC_*` values are built into the
+app and are public, so they never hold a secret.
+
 ## Scripts
 
 | Command                 | What it does                                                         |
