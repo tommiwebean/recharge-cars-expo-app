@@ -2,6 +2,7 @@ import type { GenerateMetadataFunction } from 'expo-router/server';
 import { StyleSheet, View } from 'react-native';
 
 import { Heading } from '@/components/ui/Heading';
+import { theme } from '@/theme';
 
 const TITLE = 'Recharge cars';
 
@@ -23,11 +24,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ffffff',
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#141414',
+    ...theme.typography.heading,
+    color: theme.colors.text.primary,
   },
 });
