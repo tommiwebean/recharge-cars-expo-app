@@ -1,9 +1,9 @@
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 
+import { BackToCarsLink } from '@/components/BackToCarsLink';
 import { DocumentTitle } from '@/components/DocumentTitle';
 import { Heading } from '@/components/ui/Heading';
 import { LoadError } from '@/components/ui/LoadError';
-import { TextLink } from '@/components/ui/TextLink';
 import { TextScreen } from '@/components/ui/TextScreen';
 import { useFocusOnRecovery } from '@/components/ui/useFocusOnRecovery';
 import { theme } from '@/theme';
@@ -64,7 +64,7 @@ export function CarPage({ intent, id }: Props) {
           retrying={cars.retrying}
           onRetry={cars.retry}
         />
-        <TextLink href="/">Back to all cars</TextLink>
+        <BackToCarsLink />
       </TextScreen>
     );
   }
@@ -83,7 +83,7 @@ export function CarPage({ intent, id }: Props) {
           ? 'The address does not match any car.'
           : PLACEHOLDERS[intent](formatCarName(car))}
       </Text>
-      <TextLink href="/">Back to all cars</TextLink>
+      <BackToCarsLink />
     </TextScreen>
   );
 }
