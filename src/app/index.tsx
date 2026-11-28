@@ -1,11 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Heading } from '@/components/ui/Heading';
 
 export default function HomeRoute() {
   return (
     <View style={styles.screen}>
-      <Text role="heading" style={styles.title}>
+      <Heading level={1} style={styles.title}>
         Recharge cars
-      </Text>
+      </Heading>
     </View>
   );
 }
