@@ -17,8 +17,9 @@ again from the top.
    the coverage thresholds).
 6. **Expo configuration and package versions.** `npx expo-doctor`.
 7. **Static web build.** `npx expo export -p web`.
-
-The issue that adds the browser tests adds its step here.
+8. **Browser checks.** `npm run test:e2e`, against the export from step 7 (needs Chromium once:
+   `npx playwright install chromium`). Run it whenever `src/`, `e2e/` or the app's configuration
+   changed; otherwise report it as skipped with the reason.
 
 Report a table with one row per check: passed, failed (with the first error) or skipped (with the
 reason). Never report a check as passed unless its command ran in this session and exited with 0.

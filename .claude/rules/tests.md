@@ -6,6 +6,8 @@ paths:
   - '**/*.test.web.ts'
   - '**/*.test.web.tsx'
   - 'jest.config.js'
+  - 'e2e/**'
+  - 'playwright.config.ts'
 ---
 
 # Tests
@@ -41,3 +43,17 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
 - App-level tests live in `src/__tests__/`, because every file in `src/app/` is a route.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
+
+## Browser checks
+
+- `e2e/*.spec.ts` run with Playwright against the static export (`npx expo export -p web`, then
+  `npm run test:e2e`), in desktop Chrome and on a Pixel 7 viewport. A user-facing path starts with
+  a failing browser check.
+- Import `test` and `expect` from `e2e/fixtures.ts`, not from `@playwright/test`: its page fails
+  the test on an uncaught error or a `console.error`, which includes React's hydration mismatches.
+- `expectNoAxeViolations(page)` checks the WCAG 2.0, 2.1 and 2.2 A and AA rules; call it in every
+  state a page can be in (loading, error, filtered, and so on).
+- Reduced motion is on by default, so checks never see content mid-transition. A test of motion
+  opts back in with `test.use({ reducedMotion: 'no-preference' })`.
+- Simulate network states with `page.route` (a request that never answers, an HTTP error, an
+  aborted request, invalid JSON) instead of changing the app.

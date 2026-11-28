@@ -47,8 +47,11 @@ removed. Before writing code that touches an Expo or React Native API:
 | `npm test`                    | Jest: the iOS project and the web project (see `.claude/rules/tests.md`)               |
 | `npx jest <path> -t "<name>"` | Run one test, for example to see it fail before writing the code                       |
 | `npm run test:coverage`       | The tests with coverage; fails below the thresholds in `jest.config.js`                |
-| `npx expo-doctor`             | Check the configuration and that the packages match the SDK                            |
 | `npx expo export -p web`      | Static web build into `dist/`                                                          |
+| `npm run test:e2e`            | Browser checks (Playwright, axe) against `dist/`; run the export first                 |
+| `npx expo-doctor`             | Check the configuration and that the packages match the SDK                            |
+
+`npm run test:e2e` needs Chromium, installed once with `npx playwright install chromium`.
 
 Each issue that adds a tool adds its command here and to `/check-quality`.
 
@@ -92,6 +95,8 @@ Rules:
   `main`: `npm ci`, typecheck, lint, the format check, knip, the unit tests with coverage, the SDK
   version check (`EXPO_OFFLINE=1 npx expo install --check`) and the static web export, which it
   uploads for later jobs.
+- **`e2e`** (same workflow, required) runs after `verify`: the browser checks against that export,
+  in desktop Chrome and on a phone viewport. It uploads the Playwright report when it fails.
 - **`health`** (`.github/workflows/health.yml`, not required) runs the runtime dependency audit
   (`npm audit --omit=dev --audit-level=high`) and `npx expo-doctor` on pull requests and every
   week. Both depend on online services, so they inform rather than block.
