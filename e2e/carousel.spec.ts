@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 
+import shippedCars from '../public/api/cars.json';
 import { expect, expectNoAxeViolations, test } from './fixtures';
+
+const CARS = '**/api/cars.json';
 
 /** The carousel's cards, in the region that holds them. */
 function cards(page: Page) {
@@ -57,5 +60,68 @@ test.describe('the carousel', () => {
     // 290 + 16 on a phone, which leaves the row's padding in front of the card.
     const stop = testInfo.project.name === 'desktop' ? 314 : 306;
     await expect.poll(() => row.evaluate((element) => element.scrollLeft)).toBeCloseTo(stop, 0);
+  });
+});
+
+test.describe('the previous and next buttons', () => {
+  test('move the row by one card on a desktop', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'A phone gets pagination dots instead.');
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Cars' }).getByRole('list');
+
+    await expect(page.getByRole('button', { name: 'Previous cars' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Next cars' }).click();
+
+    await expect.poll(() => row.evaluate((element) => element.scrollLeft)).toBeCloseTo(314, 0);
+    await expectNoAxeViolations(page);
+  });
+
+  test('keep the focus on a button when Next cars reaches the end of the row', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'A phone gets pagination dots instead.');
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Cars' }).getByRole('list');
+    const previous = page.getByRole('button', { name: 'Previous cars' });
+    const next = page.getByRole('button', { name: 'Next cars' });
+    await expect(cards(page)).toHaveCount(8);
+
+    // The row at the last stop but one.
+    await row.evaluate((element) => {
+      element.scrollLeft = 942;
+    });
+    await expect(previous).toBeEnabled();
+    await next.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(next).toBeDisabled();
+    await expect(previous).toBeFocused();
+  });
+
+  test('keep the focus on a button in a row with two stops', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'A phone gets pagination dots instead.');
+    // Five cars on a desktop have two stops, so each button is disabled until the row moves.
+    await page.route(CARS, (route) => route.fulfill({ json: shippedCars.slice(0, 5) }));
+    await page.goto('/');
+    const previous = page.getByRole('button', { name: 'Previous cars' });
+    const next = page.getByRole('button', { name: 'Next cars' });
+    await expect(cards(page)).toHaveCount(5);
+
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(next).toBeDisabled();
+    await expect(previous).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+
+  test('are not shown on a phone', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'desktop', 'A desktop shows them.');
+    await page.goto('/');
+    await expect(cards(page)).toHaveCount(8);
+
+    await expect(page.getByRole('button', { name: /^(Previous|Next) cars$/ })).toHaveCount(0);
   });
 });

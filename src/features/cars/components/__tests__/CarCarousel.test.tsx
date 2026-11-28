@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Profiler } from 'react';
+import { AccessibilityInfo, ScrollView } from 'react-native';
 
 import shippedCars from '../../../../../public/api/cars.json';
 
@@ -17,7 +18,7 @@ jest.mock('../CarCard', () => {
 const cars = shippedCars as Car[];
 
 /** Scrolls the row to an offset, as iOS and Android report it. */
-function scrollTo(x: number) {
+function scrollRowTo(x: number) {
   return fireEvent.scroll(screen.getByTestId('car-row'), {
     nativeEvent: { contentOffset: { x, y: 0 } },
   });
@@ -64,22 +65,96 @@ describe('CarCarousel', () => {
   it('renders again only when the row comes nearer to another stop', async () => {
     const onRender = await renderProfiled(390);
 
-    await scrollTo(100);
-    await scrollTo(150);
+    await scrollRowTo(100);
+    await scrollRowTo(150);
     expect(onRender).not.toHaveBeenCalled();
 
     // Nearer to the second stop, at 306, than to the first.
-    await scrollTo(160);
-    await scrollTo(200);
+    await scrollRowTo(160);
+    await scrollRowTo(200);
     expect(onRender).toHaveBeenCalledTimes(1);
   });
 
   it('keeps its cards as they are when the row reaches another stop', async () => {
     const onRender = await renderProfiled(390);
 
-    await scrollTo(612);
+    await scrollRowTo(612);
 
     expect(onRender).toHaveBeenCalledTimes(1);
     expect(CarCardModule.CarCard).not.toHaveBeenCalled();
+  });
+});
+
+describe('the previous and next buttons', () => {
+  const previous = () => screen.getByRole('button', { name: 'Previous cars' });
+  const next = () => screen.getByRole('button', { name: 'Next cars' });
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
+
+  beforeEach(() => {
+    scrollTo.mockClear();
+  });
+
+  it('appear on a desktop, where Previous cars is disabled at the start', async () => {
+    await render(<CarCarousel cars={cars} width={1280} />);
+
+    expect(previous()).toBeDisabled();
+    expect(next()).toBeEnabled();
+  });
+
+  it('disable Next cars at the end of the row', async () => {
+    await render(<CarCarousel cars={cars} width={1280} />);
+
+    await scrollRowTo(1256);
+
+    expect(previous()).toBeEnabled();
+    expect(next()).toBeDisabled();
+  });
+
+  it.each([
+    ['a phone', 390, cars],
+    ['a desktop where every card fits', 1280, cars.slice(0, 4)],
+    ['a window not yet measured', 0, cars],
+  ])('do not appear on %s', async (_case, width, shown) => {
+    await render(<CarCarousel cars={shown} width={width} />);
+
+    expect(screen.queryByRole('button', { name: 'Previous cars' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next cars' })).toBeNull();
+  });
+
+  it('move the row by one stop', async () => {
+    await render(<CarCarousel cars={cars} width={1280} />);
+
+    await fireEvent.press(next());
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 314, animated: true });
+
+    // The row at the third stop.
+    await scrollRowTo(628);
+    await fireEvent.press(previous());
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 314, animated: true });
+  });
+
+  it('leave a screen reader on Next cars when it reaches the end', async () => {
+    const sendAccessibilityEvent = jest
+      .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
+      .mockImplementation(() => {});
+    await render(<CarCarousel cars={cars} width={1280} />);
+    // The row at the last stop but one.
+    await scrollRowTo(942);
+
+    await fireEvent.press(next());
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 1256, animated: true });
+    expect(sendAccessibilityEvent).not.toHaveBeenCalled();
+  });
+
+  it('move the row without animation when the system reduces motion', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    await render(<CarCarousel cars={cars} width={1280} />);
+    // Let the system's answer arrive.
+    await act(async () => {});
+
+    await fireEvent.press(next());
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 314, animated: false });
   });
 });

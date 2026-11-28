@@ -1,12 +1,14 @@
-import { memo, useMemo } from 'react';
-import { Platform, ScrollView, View, type ViewStyle } from 'react-native';
+import { memo, useMemo, useRef } from 'react';
+import { Platform, ScrollView, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
 
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { breakpointFor } from '@/theme/breakpoints';
 
 import { carouselLayout } from '../carouselLayout';
 import { useActiveStop } from '../hooks/useActiveStop';
 import type { Car } from '../types';
 import { CarCard, type CarCardLayout } from './CarCard';
+import { CarouselButtons } from './CarouselButtons';
 
 // Region and list semantics are for the web. iOS has no such roles, and on Android a list role
 // would take the place of the row's own semantics as a horizontal scroll view.
@@ -27,17 +29,26 @@ type Props = {
 
 /**
  * The cars in a row that comes to rest at a card on every platform, with its geometry from
- * `carouselLayout`. A scroll renders it again only when the row comes nearer to another stop, and
- * its cards keep their props, so they do not render again.
+ * `carouselLayout`, and on a desktop the previous and next buttons. A scroll renders it again only
+ * when the row comes nearer to another stop, and its cards keep their props, so they do not render
+ * again.
  */
 export function CarCarousel({ cars, width }: Props) {
   const layout = useMemo(() => carouselLayout(width, cars.length), [width, cars.length]);
-  const { onScroll } = useActiveStop(layout.stops);
-  const cardLayout: CarCardLayout = breakpointFor(width) === 'lg' ? 'inline' : 'stacked';
+  const { activeIndex, onScroll } = useActiveStop(layout.stops);
+  const reduceMotion = useReduceMotion();
+  const row = useRef<ScrollViewInstance>(null);
+  const desktop = breakpointFor(width) === 'lg';
+  const cardLayout: CarCardLayout = desktop ? 'inline' : 'stacked';
+
+  function scrollToStop(index: number) {
+    row.current?.scrollTo({ x: layout.stops[index], animated: !reduceMotion });
+  }
 
   return (
     <View {...semantics.region}>
       <ScrollView
+        ref={row}
         {...semantics.row}
         testID="car-row"
         horizontal
@@ -59,6 +70,15 @@ export function CarCarousel({ cars, width }: Props) {
           <CarouselItem key={car.id} car={car} width={layout.cardWidth} layout={cardLayout} />
         ))}
       </ScrollView>
+      {/* Hidden when every card fits, which includes a width that is not known yet. */}
+      {desktop && layout.scrolls && (
+        <CarouselButtons
+          activeIndex={activeIndex}
+          lastIndex={layout.stops.length - 1}
+          onMove={scrollToStop}
+          padding={layout.padding}
+        />
+      )}
     </View>
   );
 }
