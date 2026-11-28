@@ -20,4 +20,16 @@ describe('TextScreen', () => {
       alignSelf: 'center',
     });
   });
+
+  it('paints the theme background itself, as the error screen sits outside the navigation stack', async () => {
+    await render(
+      <TextScreen>
+        <Text>Something went wrong</Text>
+      </TextScreen>,
+    );
+
+    expect(StyleSheet.flatten(screen.root?.props.style)).toMatchObject({
+      backgroundColor: theme.colors.background,
+    });
+  });
 });
