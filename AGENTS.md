@@ -229,3 +229,10 @@ in this project: a one-line headline, what happened, and the fix.
 - **TypeScript 6 no longer includes `@types/*` packages on its own.** The tests ran, but
   `npm run typecheck` could not find `describe`, `it` or `expect`. _Fix:_ `"types": ["jest"]` in
   `tsconfig.json`; add any other package that provides global types there too.
+- **TanStack Query puts a query that never loaded back to pending when it fetches again.** After a
+  failed first load, `refetch` cleared the error and the query reported loading, which would
+  replace the error, and the focus on its retry button, with a loading state. _Fix:_ `useCars`
+  keeps showing the last error, with `retrying: true`, until the retry ends.
+- **A failed query refetched on window focus despite `staleTime: Infinity`.** TanStack Query counts
+  a query without data as stale whatever its stale time. _Fix:_ `staleTime: 'static'`, which turns
+  off every automatic refetch; `networkMode: 'always'` already turns off the refetch on reconnect.
