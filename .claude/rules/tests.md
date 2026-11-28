@@ -49,6 +49,11 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   `onError` reads `{ nativeEvent: { error } }`, so a test fires
   `fireEvent(image, 'error', { nativeEvent: { error: '…' } })`.
 - App-level tests live in `src/__tests__/`, because every file in `src/app/` is a route.
+- A test that needs the app's layout around a screen of its own renders
+  `renderRouter({ _layout: rootLayout, index: Screen })` with the imported layout module; a folder
+  context would read `+html.tsx` as a route.
+- A test of the window's width sets it with `Dimensions.set({ window: { ...window, width } })` and
+  restores it afterwards.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
 

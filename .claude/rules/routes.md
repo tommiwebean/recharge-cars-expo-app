@@ -26,6 +26,9 @@ paths:
   instead of leaving a page out.
 - Screens never use the build-time helpers; at runtime they read the data through the shared
   query. The route files import the helpers into the app, so the helpers parse only when called.
+- `src/app/+html.tsx` is Expo's default HTML shell with a `<noscript>` message. It places
+  `useServerDocumentContext()`'s head and body nodes, which carry each page's title, styles and
+  scripts.
 - The pre-rendered page is the screen's loading state, titled by `generateMetadata`. That title
   lasts only until the browser navigates, so every screen also renders `DocumentTitle` in each
   settled state, with a title from the same function, even a screen without data.
