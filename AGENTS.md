@@ -1,41 +1,200 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md
+
+How work is done in this repository, for contributors and coding agents. Claude Code reads this
+file through `CLAUDE.md`, and the Codex review checks pull requests against
+[Review guidelines](#review-guidelines).
+
+## Project
+
+Recharge Cars is the [Volvo Cars front-end code test](https://github.com/volvo-cars/god-frontend-code-test)
+built with Expo: one React Native codebase for iOS, Android and the web.
+
+The brief, from the original test repository and its design files:
+
+- Load the cars from `public/api/cars.json` (`id`, `modelName`, `bodyType`, `modelType`,
+  `imageUrl`) and show them as in the design.
+- Desktop shows four cards with previous and next buttons; mobile shows one card with the next
+  one peeking in, plus pagination dots.
+- Each card links to `/learn/{id}` and `/shop/{id}`.
+- Bonus: a filter bar by `bodyType`.
+- Accessibility, code structure and reusability are review criteria. The accessibility target is
+  WCAG 2.2 level AA on the web, iOS and Android.
+
+The work is planned as issues on the [project board](https://github.com/users/tommiwebean/projects/2)
+in milestone v1.0.0.
 
 ## Expo has changed — do not trust your training data
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+Expo ships breaking changes with every SDK release, so APIs you remember may be renamed, moved or
+removed. Before writing code that touches an Expo or React Native API:
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+1. Read the major version of the `expo` package in `package.json` (this app uses SDK 58).
+2. Read the matching versioned docs: `https://docs.expo.dev/versions/v58.0.0/`.
+3. For anything else, start from <https://docs.expo.dev/llms.txt>, an index of the Expo docs with
+   corrections to common misconceptions, and follow its links to the page you need.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+| Command                                                | Purpose                                                         |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| `npm ci`                                               | Install the exact dependency versions from `package-lock.json`  |
+| `npm start`                                            | Development server; press `w` (web), `i` (iOS) or `a` (Android) |
+| `npx expo install <package>`                           | Add a package at the version that matches the Expo SDK          |
+| `npx expo customize tsconfig.json && npx tsc --noEmit` | Generate the typed-route declarations, then typecheck           |
+| `npx expo-doctor`                                      | Check the configuration and that the packages match the SDK     |
+| `npx expo export -p web`                               | Static web build into `dist/`                                   |
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+Each issue that adds a tool adds its command here and to `/check-quality`.
 
-Run lint and typecheck before declaring any task done.
+## Workflow
 
-## Navigation & Routing
+Every change takes the same path:
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+1. **Issue.** Work starts from an issue on the board with acceptance criteria, a test list and
+   error cases. Work found on the way that is out of scope becomes a new issue, never a `TODO`.
+2. **Branch.** `/start-issue <number>` checks that the issue's blockers are closed, branches from
+   an up-to-date `main` as `<type>/<issue>-<slug>` (for example `feat/23-car-card`) and moves the
+   issue to In progress.
+3. **Test first.** See [Test-driven development](#test-driven-development).
+4. **Checks.** `/check-quality` runs the CI checks locally.
+5. **Pull request.** `/open-pr` rebases on `origin/main`, pushes and opens the pull request from
+   the template. Its description starts with `Closes #<issue>`, so the merge closes the issue.
+6. **Review.** CI must pass, and Codex reviews every push. Every review thread gets a reply
+   ("Fixed: …" with its regression test, or the reasoning) and is resolved: the ruleset blocks the
+   merge while a thread is open.
+7. **Approval and merge.** The owner approves the pull request at its head commit. The merge is a
+   rebase merge pinned to that commit (`/merge-pr`); a new commit after the approval needs a new
+   approval.
 
-## Building with EAS
+Rules:
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- `main` is protected: pull requests only, rebase merges only, linear history, no force pushes.
+  One ticket pull request is open at a time.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org), stay small and pass
+  the checks on their own. A test lands in the same commit as the code it drives.
+- Review fixes are folded in with `git commit --fixup=<sha>` and `git rebase --autosquash origin/main`,
+  and pushed with `--force-with-lease`. Git 2.44 and later fold the fixups without an interactive
+  rebase; on older Git, run `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/main`.
+- Never write `@codex` in a pull request description, a commit message or a review reply: it starts
+  a general Codex task instead of a review. Ask for another review with a separate
+  `@codex review` comment.
+- Everything in this repository is written in English.
 
-## Rules
+## Test-driven development
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Behaviour is driven by a test: write the test, run only that test and see it fail for the
+  expected reason, write the least code that makes it pass, run the whole suite, then refactor.
+- A user-facing path starts from a failing browser test; the units behind it start from unit and
+  component tests.
+- A bug fix starts with a regression test that reproduces the bug.
+- Tests find elements by role and accessible name, the way assistive technology does.
+- Error cases are part of every test list.
+- Test files sit in `__tests__/` next to the code. `Foo.test.tsx` runs against React Native;
+  `Foo.test.web.tsx` runs against the web DOM.
+- Configuration, scaffolding and styling have no behaviour to drive with a test. They are verified
+  with the checks and on the platforms, and the pull request says so.
+- The pull request's test plan maps each acceptance criterion to its test and shows the failing
+  run.
+
+## Conventions
+
+- TypeScript is strict with `noUncheckedIndexedAccess`. No `any`, `@ts-ignore`,
+  `@ts-expect-error` or non-null assertions to silence it.
+- Imports across folders use the `@/` alias.
+- Route files in `src/app/` only render screens; components, hooks and utilities live elsewhere in
+  `src/`.
+- Layout follows the available width, not the platform. Platform differences live in
+  `.web.ts(x)` or `.native.ts(x)` files or in `Platform.select`, with a comment explaining why.
+- **Hydration rule.** The web build is pre-rendered without a window, so nothing that depends on
+  the window width or the URL's search parameters renders before the data has loaded. Loading,
+  error and not-found states never depend on the width.
+- Every constant has one definition, next to its owner; colours, spacing, type and breakpoints
+  come from the theme.
+- Expo and native packages are added with `npx expo install`, and the app keeps running in
+  Expo Go: no package whose native code Expo Go does not include.
+- `ios/` and `android/` are generated (Continuous Native Generation) and never committed; native
+  configuration belongs in `app.json` and config plugins.
+
+## Error handling
+
+- An expected failure is a value the UI can explain. A failed load becomes a classified error
+  (network, timeout, HTTP, invalid data) with a message and a way to try again. Users never see a
+  raw error message.
+- `try`/`catch` is used only to turn an error into a domain error, to recover with a fallback or to
+  clean up. Never catch and ignore, and never catch only to log and rethrow.
+- Unexpected render errors are caught by the root error boundary.
+- Every promise is awaited, returned or explicitly handled, and event handlers handle their own
+  failures.
+- Errors are logged in one place, `src/lib/logError.ts`, never with scattered `console` calls.
+- Data from the network is validated before anything uses it.
+
+## Accessibility
+
+The target is WCAG 2.2 level AA on the web, iOS and Android.
+
+- Every interactive element exposes a role, an accessible name and its state (4.1.2). Repeated
+  visible texts such as LEARN and SHOP name their car, and the accessible name contains the
+  visible text (2.4.4, 2.5.3).
+- Text has a contrast of at least 4.5:1; icons, focus indicators and state indicators at least
+  3:1 (1.4.3, 1.4.11). Information never relies on colour alone (1.4.1).
+- On the web, everything works with the keyboard in visual order, with a visible focus indicator
+  that is never hidden (2.1.1, 2.4.3, 2.4.7, 2.4.11).
+- Swiping always has a single-tap alternative (2.5.7). Touch targets are 44 × 44 pt, and never
+  smaller than 24 × 24 (2.5.8).
+- Text scales with the system font size without clipping (1.4.4), and pages reflow at 320 CSS px
+  (1.4.10).
+- Status messages are announced without moving focus (4.1.3).
+- Motion follows the system's reduced-motion setting.
+- A deliberate departure from the design for accessibility has a comment naming the WCAG criterion.
+
+## Design principles
+
+- **Feature folders.** Code for a feature lives in `src/features/<feature>/`; shared folders hold
+  only code that more than one feature or the whole app uses. Domain-free UI primitives live in
+  `src/components/ui/` from the start.
+- **One reason to change per module.** `api/` fetches and validates, hooks own state, components
+  render and screens compose them.
+- **Server state in TanStack Query, UI state in React.** No client-state library.
+- **KISS and YAGNI before DRY.** No code, props, configuration or dependencies for needs the brief
+  does not have. Repeated code is extracted on its third occurrence.
+
+## Comments and docs
+
+- A comment explains why: a constraint, a platform workaround with a link, or a trade-off. It never
+  restates what the code does.
+- No commented-out code and no `TODO` or `FIXME`; open work is an issue.
+- A change to commands, structure or workflow updates this file and the README in the same pull
+  request.
+
+## Review guidelines
+
+Codex reviews every pull request against these rules. Flag:
+
+- New or changed behaviour without a test that drives it, or a bug fix without a regression test.
+- An interactive element without a role, an accessible name or its state; a contrast, focus,
+  keyboard or target size problem; text that does not scale; a departure from the design without
+  a comment naming the WCAG criterion.
+- A swallowed error (an empty `catch`, or a `catch` that only logs), an unhandled promise, a raw
+  error message shown to users, or `console` outside `src/lib/logError.ts`.
+- Network data used without validation, and secrets or tokens in code, configuration or commits
+  (`EXPO_PUBLIC_*` values are inlined into the app and are public).
+- Platform-specific code outside `.web` or `.native` files and `Platform.select`, and anything
+  that depends on the window width or search parameters rendering before the data has loaded.
+- A package added without `npx expo install`, or one whose native code Expo Go does not include.
+- Duplicated knowledge: hard-coded colours or spacing instead of theme tokens, hand-built
+  `/learn/` or `/shop/` paths, the same constant defined twice.
+- Misleading or outdated comments, commented-out code, `TODO` or `FIXME`.
+- Unused code, speculative abstractions, and dependencies the brief does not need.
+
+## Findings and gotchas
+
+Add an entry when a non-obvious Expo, React Native or tooling behaviour costs real diagnosis time
+in this project: a one-line headline, what happened, and the fix.
+
+- **The iOS Simulator asks before Expo Go opens a link.** `xcrun simctl openurl <device> exp://…`
+  shows "Open in Expo Go?", and nothing loads until it is confirmed. _Fix:_ confirm it in the
+  Simulator, or with a Maestro `tapOn` when the simulator runs without a window.
+- **Expo Go on Android reopened an earlier project at the same address.** Opening
+  `exp://127.0.0.1:8081` showed a project that had been served from that address before, and Metro
+  never received a bundle request. _Fix:_ open `exp://10.0.2.2:8081`, the emulator's address for
+  the host, or force-stop Expo Go (`adb shell am force-stop host.exp.exponent`) first.
