@@ -1,36 +1,11 @@
 import type { GenerateMetadataFunction } from 'expo-router/server';
-import { StyleSheet, View } from 'react-native';
 
-import { DocumentTitle } from '@/components/DocumentTitle';
-import { Heading } from '@/components/ui/Heading';
-import { theme } from '@/theme';
+import { CARS_TITLE } from '@/features/cars/carPages';
+import { CarsScreen } from '@/features/cars/screens/CarsScreen';
 
-const TITLE = 'Recharge cars';
-
-/** The document title in the pre-rendered HTML. It needs neither the request nor the params. */
-export const generateMetadata = (() => ({ title: TITLE })) satisfies GenerateMetadataFunction;
+/** The document title in the pre-rendered HTML; the screen keeps it right in the browser. */
+export const generateMetadata = (() => ({ title: CARS_TITLE })) satisfies GenerateMetadataFunction;
 
 export default function HomeRoute() {
-  return (
-    <View style={styles.screen}>
-      {/* generateMetadata only titles the pre-rendered page; this keeps the title right when the
-          browser returns here from another page. */}
-      <DocumentTitle title={TITLE} />
-      <Heading level={1} style={styles.title}>
-        {TITLE}
-      </Heading>
-    </View>
-  );
+  return <CarsScreen />;
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    ...theme.typography.heading,
-    color: theme.colors.text.primary,
-  },
-});
