@@ -39,3 +39,16 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# env files (only .env.example is committed)
+.env
+
+# test coverage
+coverage/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# local Claude Code settings
+.claude/settings.local.json
