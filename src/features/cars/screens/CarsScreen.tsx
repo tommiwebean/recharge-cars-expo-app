@@ -7,26 +7,23 @@ import { LoadError } from '@/components/ui/LoadError';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { useFocusOnRecovery } from '@/components/ui/useFocusOnRecovery';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { theme } from '@/theme';
 
 import { CARS_TITLE } from '../carPages';
-import { CarCard } from '../components/CarCard';
+import { CarBrowser } from '../components/CarBrowser';
 import { CarsSkeleton } from '../components/CarsSkeleton';
 import { useCars } from '../hooks/useCars';
 import { loadErrorHint } from '../loadErrorHint';
 
 /**
- * The car list, the home page: the cars in a horizontal row, with a skeleton while they load, an
- * error that explains itself and recovers, and a message when there are none. The design shows no
+ * The car list, the home page: the cars in a carousel, with a skeleton while they load, an error
+ * that explains itself and recovers, and a message when there are none. The design shows no
  * heading, so its heading is for assistive technology only; it takes the focus when a retry brings
  * the cars (WCAG 2.4.3).
  */
 export function CarsScreen() {
   const cars = useCars();
   const heading = useFocusOnRecovery(cars.status);
-  // Read in every state, but used only once the cars have loaded (the hydration rule).
-  const breakpoint = useBreakpoint();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -58,15 +55,8 @@ export function CarsScreen() {
             }
           />
         </View>
-        {cars.status === 'success' && cars.cars.length > 0 && (
-          <ScrollView horizontal contentContainerStyle={styles.row}>
-            {cars.cars.map((car) => (
-              <View key={car.id} style={styles.card}>
-                <CarCard car={car} layout={breakpoint === 'lg' ? 'inline' : 'stacked'} />
-              </View>
-            ))}
-          </ScrollView>
-        )}
+        {/* Only once the cars have loaded, because it reads the width (the hydration rule). */}
+        {cars.status === 'success' && cars.cars.length > 0 && <CarBrowser cars={cars.cars} />}
       </ScrollView>
     </SafeAreaView>
   );
@@ -83,12 +73,5 @@ const styles = StyleSheet.create({
   message: {
     paddingHorizontal: theme.spacing.lg,
     maxWidth: theme.sizes.readableWidth,
-  },
-  row: {
-    gap: theme.spacing.lg,
-    paddingHorizontal: theme.spacing.lg,
-  },
-  card: {
-    width: theme.sizes.cardWidth,
   },
 });
