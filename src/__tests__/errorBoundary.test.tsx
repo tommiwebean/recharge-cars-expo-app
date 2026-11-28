@@ -1,6 +1,7 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import * as rootLayout from '@/app/_layout';
 import { logError } from '@/lib/logError';
 
 jest.mock('@/lib/logError');
@@ -14,8 +15,10 @@ function FlakyScreen() {
   return <Text>The screen rendered</Text>;
 }
 
+// The app's root layout, with its error boundary, around a screen that fails to render. A folder
+// context would also read +html.tsx, which is not a route.
 function openApp() {
-  return renderRouter({ appDir: './src/app', overrides: { index: FlakyScreen } });
+  return renderRouter({ _layout: rootLayout, index: FlakyScreen });
 }
 
 beforeEach(() => {
