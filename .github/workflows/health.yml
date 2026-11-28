@@ -1,0 +1,47 @@
+name: Health
+
+# Checks that depend on online services: the security advisories that npm audit reads, and the
+# versions and checks that expo-doctor fetches. They report on pull requests and once a week, but
+# are not required, so an outage or a new advisory never blocks a merge on its own.
+on:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  health:
+    name: health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        id: install
+        run: npm ci
+
+      # Runtime dependencies only: findings in build and test tooling are fixed by Expo and Jest
+      # upgrades, never by `npm audit fix --force`.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Runs even when the audit fails, so an open advisory never hides the Expo checks; the job
+      # still fails because of the audit.
+      - name: Expo doctor
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx expo-doctor
