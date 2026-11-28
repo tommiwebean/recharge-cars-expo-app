@@ -130,7 +130,7 @@ Rules:
   `@ts-expect-error` or non-null assertions to silence it.
 - Imports across folders use the `@/` alias.
 - Route files in `src/app/` only render screens; components, hooks and utilities live elsewhere in
-  `src/`.
+  `src/`. `.claude/rules/routes.md` has the rules for routes and their pre-rendered pages.
 - Layout follows the available width, not the platform. Platform differences live in
   `.web.ts(x)` or `.native.ts(x)` files or in `Platform.select`, with a comment explaining why.
 - **Hydration rule.** The web build is pre-rendered without a window, so nothing that depends on
@@ -251,3 +251,11 @@ in this project: a one-line headline, what happened, and the fix.
   its `aria-disabled` in the web test: React Native Web's Pressable replaces it with its own
   `disabled`, and a disabled button gets the native `disabled` attribute and `tabindex="-1"`,
   which drops the focus. _Fix:_ `Button.web.tsx` is a plain `<button>` with `aria-disabled`.
+- **React Native Testing Library cannot render React Native Web's text.** A screen rendered with
+  `renderRouter` in the web project failed with "Text strings must be rendered within a <Text>
+  component", because React Native Web puts text into elements such as `<h1>`. _Fix:_ on the web,
+  `renderRouter` only renders components without text, such as `DocumentTitle`; screens are
+  checked in the browser tests.
+- **Playwright reads an array given to `test.use` as a fixture tuple.** An array of expected
+  console errors became its first pattern, and the fixture failed with "… .some is not a
+  function". _Fix:_ the `expectedConsoleError` option takes one pattern with alternatives.
