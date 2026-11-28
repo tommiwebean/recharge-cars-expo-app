@@ -29,11 +29,11 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   `aria-pressed`, `alt=""`).
 - The platform suffix comes after `test`; `Foo.web.test.tsx` would run in both projects.
 - Web tests render components with React Testing Library; Expo Router's `Link` renders on its own.
-  Anything that needs a route tree, such as `Head` or `useLocalSearchParams`, renders through
-  `renderRouter` from `expo-router/testing-library` instead. That renders with React Native Testing
-  Library rather than into the DOM, so in the web project it checks effects such as
-  `document.title`. Give `Head` the provider that the app's entry adds:
-  `renderRouter(routes, { wrapper: Head.Provider })`.
+  A component that needs a route tree, such as one with `Head`, renders through `renderRouter`
+  from `expo-router/testing-library`, with the provider that the app's entry adds:
+  `renderRouter(routes, { wrapper: Head.Provider })`. That renders with React Native Testing
+  Library, whose renderer rejects React Native Web's text elements, so on the web it suits only
+  components without text, such as `DocumentTitle`. Screens are checked in the browser tests.
 - On the web, a component in the safe area (`TextScreen`) needs the `SafeAreaProvider` that Expo
   Router gives the app; web tests add one with Expo Router's zero metrics.
 
@@ -62,3 +62,6 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   opts back in with `test.use({ reducedMotion: 'no-preference' })`.
 - Simulate network states with `page.route` (a request that never answers, an HTTP error, an
   aborted request, invalid JSON) instead of changing the app.
+- A test that causes console errors on purpose, as a failed load logs one, names them with
+  `test.use({ expectedConsoleError: /…/ })`: one pattern, with alternatives for several errors.
+  Any other console error still fails the test.

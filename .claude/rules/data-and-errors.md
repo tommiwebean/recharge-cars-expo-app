@@ -12,8 +12,8 @@ paths:
 ## Data flow
 
 - At runtime, screens read the cars only through `useCars`, which reads the shared `carsQuery`,
-  never from `cars.json`. ESLint lets only `src/features/cars/api/bundledCars.ts` (and tests)
-  import the file.
+  never from `cars.json`. ESLint lets only `src/features/cars/api/bundledCars.ts`, the build-time
+  route data in `src/features/cars/carRoutes.ts` and tests import the file.
 - `getCarsSource()` decides where the cars come from: the configured `EXPO_PUBLIC_CARS_API_URL`,
   or else `/api/cars.json` on the web and the bundled copy on iOS and Android.
 - Every payload goes through `parseCars`: strict about the payload, tolerant about its entries.
