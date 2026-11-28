@@ -36,8 +36,8 @@ const colors = {
   },
   /** Surfaces that carry no information, so no contrast minimum applies. */
   decorative: {
-    /** The frame of a car image that is missing or failed to load. */
-    imagePlaceholder: '#ebebeb',
+    /** Shapes that stand in for content: the loading skeleton and a missing car image. */
+    placeholder: '#ebebeb',
   },
 } as const;
 
@@ -90,6 +90,8 @@ const sizes = {
   focusRing: { width: 2, offset: 2 },
   /** The widest column of running text: about 80 characters of body text (WCAG 1.4.8). */
   readableWidth: 640,
+  /** The width of a car card in the design's phone layout. */
+  cardWidth: 290,
 } as const;
 
 /**

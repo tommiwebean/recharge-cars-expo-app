@@ -6,6 +6,9 @@ import type { Car } from './types';
 /** The two pages of each car: the brief links every card to `/learn/{id}` and `/shop/{id}`. */
 export type CarPageIntent = 'learn' | 'shop';
 
+/** The heading and document title of the car list, the home page. */
+export const CARS_TITLE = 'Recharge cars';
+
 /** The heading and document title of the page of a car that the data does not have. */
 export const CAR_NOT_FOUND_TITLE = 'Car not found';
 
