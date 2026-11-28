@@ -17,7 +17,9 @@ paths:
   their own versions.
 - Colours, spacing, type, breakpoints, sizes and motion come from `theme` (`src/theme`). A new
   colour goes into `theme.colors.text` or `theme.colors.indicator`, where the contrast test checks
-  it.
+  it, or into `theme.colors.decorative` when it carries no information.
+- A link to a car page takes its address from `carPageHref`, never a hand-built `/learn/` or
+  `/shop/` path.
 
 ## Roles, names and states
 
@@ -31,6 +33,9 @@ paths:
   that into the iOS and Android properties on its own views only, not on react-native-svg's.
 - Content that only assistive technology needs goes in `VisuallyHidden`, never behind
   `opacity: 0` or `display: none`.
+- An image that only decorates, such as a car's image under a heading that names the car, sits in
+  a `View` with `aria-hidden`, and gets `accessibilityLabel=""`: expo-image turns that into
+  `alt=""` on the web. An image that fails to load shows a placeholder in the same frame.
 - Headings use `Heading` with a level, and a screen has one level-1 heading.
 - A button is a `Button`. While busy it is `aria-disabled`, never `disabled`, so the focus stays on
   it (2.4.3), and it ignores presses itself. On the web it is a plain `<button>`, because React

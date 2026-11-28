@@ -45,6 +45,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   `await renderRouter(…)` (which also switches to fake timers).
 - Replace the boundary, not the internals: mock `fetch` or a module's public function, never a
   component's private state.
+- An event from a native component carries its data the way the platform sends it: expo-image's
+  `onError` reads `{ nativeEvent: { error } }`, so a test fires
+  `fireEvent(image, 'error', { nativeEvent: { error: '…' } })`.
 - App-level tests live in `src/__tests__/`, because every file in `src/app/` is a route.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
