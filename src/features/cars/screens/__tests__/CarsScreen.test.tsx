@@ -70,6 +70,9 @@ describe('the car list', () => {
   it.each([
     ['a phone', 390, 'XC90 Recharge\nplug-in hybrid'],
     ['a desktop', 1280, 'XC90 Recharge plug-in hybrid'],
+    // Its cards are narrower than the design's, so a name on one line would break inside the
+    // model type.
+    ['the narrowest desktop', 1024, 'XC90 Recharge\nplug-in hybrid'],
   ])('sets the car names for the window of %s', async (_window, width, name) => {
     await openListAtWidth(width);
 
