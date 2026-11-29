@@ -303,6 +303,12 @@ in this project: a one-line headline, what happened, and the fix.
   `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
   dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
   tabs, which an `android` Jest project checks.
+- **React Native flattened the views that only carried a role or a name.** On Android, the filter's
+  chips had no radio group around them and the pagination dots no tab list, although the tests
+  found both: React Native's renderer flattens a view unless one of its props needs a native view,
+  and `role` and `aria-label` are not among those props. React Native Testing Library renders every
+  view. _Fix:_ `collapsable={false}` on such a container, and a check of the device's accessibility
+  tree (`adb shell uiautomator dump`, `maestro hierarchy`).
 - **jsdom matches `:focus-visible` for every focus.** A web test could not tell the keyboard's
   focus from a mouse press's: jsdom has no notion of how the focus came, and matched
   `:focus-visible` after a mouse press too. _Fix:_ the browser checks test the difference, and a
