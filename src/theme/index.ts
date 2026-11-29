@@ -43,6 +43,11 @@ const colors = {
   decorative: {
     /** Shapes that stand in for content: the loading skeleton and a missing car image. */
     placeholder: '#ebebeb',
+    /**
+     * The background of a control under the pointer. Every text and indicator colour keeps its
+     * contrast on it, which a test checks.
+     */
+    hover: '#f5f5f5',
   },
 } as const;
 
@@ -98,6 +103,11 @@ const sizes = {
    * larger, so that its state does not rest on colour alone (WCAG 1.4.1).
    */
   dotActive: 12,
+  /**
+   * How much a control shrinks while pressed, instead of dimming, so that its text and indicators
+   * keep their contrast.
+   */
+  pressedScale: 0.96,
   /** The keyboard focus ring: 2 points wide and 2 points clear of the element (WCAG 2.4.7). */
   focusRing: { width: 2, offset: 2 },
   /** The widest column of running text: about 80 characters of body text (WCAG 1.4.8). */

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { theme } from '@/theme';
@@ -20,6 +20,12 @@ const BUTTON: CSSProperties = {
   cursor: 'pointer',
 };
 
+/** Under the pointer: the light background of every control. */
+const HOVERED: CSSProperties = { background: theme.colors.decorative.hover };
+
+/** While pressed: a little smaller instead of dimmer, so the label keeps its contrast. */
+const PRESSED: CSSProperties = { transform: `scale(${theme.sizes.pressedScale})` };
+
 const BUSY_BUTTON: CSSProperties = {
   ...BUTTON,
   borderColor: theme.colors.text.secondary,
@@ -33,6 +39,9 @@ const BUSY_BUTTON: CSSProperties = {
  * order.
  */
 export function Button({ label, onPress, busy = false, busyLabel = label }: ButtonProps) {
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
   return (
     <button
       type="button"
@@ -41,7 +50,15 @@ export function Button({ label, onPress, busy = false, busyLabel = label }: Butt
       onClick={() => {
         if (!busy) onPress();
       }}
-      style={busy ? BUSY_BUTTON : BUTTON}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setPressed(false);
+      }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      // A busy button ignores presses, so it gives no feedback either.
+      style={busy ? BUSY_BUTTON : { ...BUTTON, ...(hovered && HOVERED), ...(pressed && PRESSED) }}
     >
       <Text style={busy ? styles.busyLabel : styles.label}>{busy ? busyLabel : label}</Text>
     </button>
