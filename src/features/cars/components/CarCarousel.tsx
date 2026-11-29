@@ -16,6 +16,7 @@ import { breakpointFor } from '@/theme/breakpoints';
 import { formatCarName } from '../carNames';
 import { carouselLayout } from '../carouselLayout';
 import { useActiveStop } from '../hooks/useActiveStop';
+import { useRevealFocusedCard, type RevealCard } from '../hooks/useRevealFocusedCard';
 import type { Car } from '../types';
 import { CarCard, type CarCardLayout } from './CarCard';
 import { CarouselButtons } from './CarouselButtons';
@@ -45,9 +46,10 @@ type Props = {
  */
 export function CarCarousel({ cars, width }: Props) {
   const layout = useMemo(() => carouselLayout(width, cars.length), [width, cars.length]);
-  const { activeIndex, onScroll } = useActiveStop(layout.stops);
+  const { activeIndex, offset, onScroll } = useActiveStop(layout.stops);
   const reduceMotion = useReduceMotion();
   const row = useRef<ScrollViewInstance>(null);
+  const revealCard = useRevealFocusedCard(row, layout, offset);
   const desktop = breakpointFor(width) === 'lg';
   const cardLayout: CarCardLayout = desktop ? 'inline' : 'stacked';
 
@@ -72,12 +74,24 @@ export function CarCarousel({ cars, width }: Props) {
         disableIntervalMomentum
         pagingEnabled
         style={Platform.select({ web: { scrollPaddingInlineStart: layout.padding } as ViewStyle })}
-        contentContainerStyle={{ paddingHorizontal: layout.padding, gap: layout.gap }}
+        contentContainerStyle={{
+          paddingHorizontal: layout.padding,
+          gap: layout.gap,
+          // Room below the cards for the focus ring of their links, which the row would clip.
+          paddingBottom: theme.sizes.focusRing.width + theme.sizes.focusRing.offset,
+        }}
         onScroll={onScroll}
         scrollEventThrottle={16}
       >
-        {cars.map((car) => (
-          <CarouselItem key={car.id} car={car} width={layout.cardWidth} layout={cardLayout} />
+        {cars.map((car, index) => (
+          <CarouselItem
+            key={car.id}
+            car={car}
+            index={index}
+            width={layout.cardWidth}
+            layout={cardLayout}
+            onFocus={revealCard}
+          />
         ))}
       </ScrollView>
       {/* Hidden when every card fits, which includes a width that is not known yet. */}
@@ -103,12 +117,23 @@ export function CarCarousel({ cars, width }: Props) {
   );
 }
 
-type ItemProps = { car: Car; width: number; layout: CarCardLayout };
+type ItemProps = {
+  car: Car;
+  index: number;
+  width: number;
+  layout: CarCardLayout;
+  /** Called when the focus reaches anything in the card, such as its links. */
+  onFocus: RevealCard | undefined;
+};
 
 /** A card of the row. Its props change only with the window, never with the scroll position. */
-const CarouselItem = memo(function CarouselItem({ car, width, layout }: ItemProps) {
+const CarouselItem = memo(function CarouselItem({ car, index, width, layout, onFocus }: ItemProps) {
   return (
-    <View {...semantics.item} style={{ width }}>
+    <View
+      {...semantics.item}
+      style={{ width }}
+      onFocus={onFocus && ((event) => onFocus(event, index))}
+    >
       <CarCard car={car} layout={layout} />
     </View>
   );

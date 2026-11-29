@@ -1,7 +1,10 @@
 import type { Page } from '@playwright/test';
 
+import shippedCars from '../public/api/cars.json';
 import { theme } from '../src/theme';
 import { expect, test } from './fixtures';
+
+const CAR_NAMES = shippedCars.map(({ modelName, modelType }) => `${modelName} ${modelType}`);
 
 /** A colour of the theme as a browser computes it, such as "rgb(28, 107, 186)". */
 function rgb(hex: string) {
@@ -80,6 +83,104 @@ async function expectFocusInView(page: Page) {
   });
   await expect.poll(() => page.evaluate(focusOutOfView)).toBeLessThan(0.5);
 }
+
+/**
+ * The names of the carousel's controls in the order of Tab, after the cards' links, which have
+ * brought the row to its end. There Next cars is disabled, so Tab passes it by.
+ */
+function controlNames(desktop: boolean) {
+  return desktop ? ['Previous cars'] : CAR_NAMES.map((car, index) => `${car}, ${index + 1} of 8`);
+}
+
+test.describe('the keyboard in the carousel', () => {
+  test('moves through the cards’ links and then the controls in visual order, each in view with its focus ring', async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'Cars' }).getByRole('listitem')).toHaveCount(8);
+    const path = [
+      ...CAR_NAMES.flatMap((car) => [`Learn about ${car}`, `Shop ${car}`]),
+      ...controlNames(testInfo.project.name === 'desktop'),
+    ];
+    const focused = page.locator(':focus');
+
+    for (const name of path) {
+      await page.keyboard.press('Tab');
+      await expect(focused).toHaveAccessibleName(name);
+      await expectFocusInView(page);
+    }
+
+    // No keyboard trap (WCAG 2.1.2): the focus leaves the carousel and comes back the same way.
+    const last = page.getByRole('button', { name: path.at(-1) });
+    await page.keyboard.press('Tab');
+    await expect(last).not.toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(last).toBeFocused();
+
+    for (const name of path.slice(0, -1).reverse()) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(focused).toHaveAccessibleName(name);
+      await expectFocusInView(page);
+    }
+  });
+
+  test('keeps the focus on a dot at either end of the row', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'desktop', 'A desktop has buttons, which #27 checks.');
+    await page.goto('/');
+    const first = page.getByRole('button', { name: `${CAR_NAMES[0]}, 1 of 8` });
+    const last = page.getByRole('button', { name: `${CAR_NAMES[7]}, 8 of 8` });
+
+    await last.focus();
+    await page.keyboard.press('Enter');
+    await expect(last).toHaveAttribute('aria-current', 'true');
+    await expect(last).toBeFocused();
+
+    await first.focus();
+    await page.keyboard.press(' ');
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(first).toBeFocused();
+  });
+
+  test.describe('with the third card partly in view', () => {
+    // At 900 pixels, a tablet's layout cuts the third card at the window's edge.
+    test.use({ viewport: { width: 900, height: 800 } });
+
+    test('brings the card fully into view when the keyboard focuses its link', async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'One window size is enough.');
+      await page.goto('/');
+      const link = page.getByRole('link', { name: `Learn about ${CAR_NAMES[2]}` });
+      await expect(link).toBeVisible();
+
+      for (let press = 0; press < 5; press += 1) await page.keyboard.press('Tab');
+
+      await expect(link).toBeFocused();
+      await expectFocusInView(page);
+    });
+
+    test('leaves the row where it is when a mouse press focuses the link', async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'A phone has no mouse.');
+      await page.goto('/');
+      const row = page.getByRole('region', { name: 'Cars' }).getByRole('list');
+      const link = page.getByRole('link', { name: `Learn about ${CAR_NAMES[2]}` });
+      await expect(link).toBeVisible();
+
+      await link.hover();
+      await page.mouse.down();
+      await expect(link).toBeFocused();
+      // A row that moved now would move the link away from under the pointer before the click.
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
+
+      expect(await row.evaluate((element) => element.scrollLeft)).toBe(0);
+      expect(await page.evaluate(focusOutline)).toMatchObject({ shown: false });
+    });
+  });
+});
 
 test.describe('the focus ring on other screens', () => {
   test('shows on a car page’s link', async ({ page }) => {
