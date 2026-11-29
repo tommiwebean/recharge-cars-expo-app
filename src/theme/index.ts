@@ -91,6 +91,13 @@ const sizes = {
    * dots 16 points apart; with a target each, they are 24 points apart.
    */
   dotTarget: 24,
+  /** A pagination dot, as in the design. */
+  dotInactive: 8,
+  /**
+   * The pagination dot of the cars in view. The design gives every dot one size; this one is
+   * larger, so that its state does not rest on colour alone (WCAG 1.4.1).
+   */
+  dotActive: 12,
   /** The keyboard focus ring: 2 points wide and 2 points clear of the element (WCAG 2.4.7). */
   focusRing: { width: 2, offset: 2 },
   /** The widest column of running text: about 80 characters of body text (WCAG 1.4.8). */

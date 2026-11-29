@@ -1,5 +1,7 @@
-// Two projects, because the web build renders different elements and roles than iOS and Android:
+// Three projects, because the web build renders different elements and roles than iOS and Android:
 // - ios runs every *.test.ts(x) against React Native (React Native Testing Library);
+// - android runs only *.test.android.ts(x), for the controls that Android presents differently
+//   from iOS, such as the pagination dots;
 // - web runs only *.test.web.ts(x), with React Native Web rendered into jsdom (React Testing
 //   Library). A platform suffix must follow "test" for jest-expo to tell the platforms apart.
 const shared = {
@@ -10,6 +12,12 @@ const shared = {
 module.exports = {
   projects: [
     { ...shared, displayName: 'ios', preset: 'jest-expo/ios' },
+    {
+      ...shared,
+      displayName: 'android',
+      preset: 'jest-expo/android',
+      testMatch: ['**/?(*.)+(spec|test).android.[jt]s?(x)'],
+    },
     {
       ...shared,
       displayName: 'web',
