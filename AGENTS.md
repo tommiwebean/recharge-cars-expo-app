@@ -230,7 +230,8 @@ in this project: a one-line headline, what happened, and the fix.
 - **Expo Go on Android reopened an earlier project at the same address.** Opening
   `exp://127.0.0.1:8081` showed a project that had been served from that address before, and Metro
   never received a bundle request. _Fix:_ open `exp://10.0.2.2:8081`, the emulator's address for
-  the host, or force-stop Expo Go (`adb shell am force-stop host.exp.exponent`) first.
+  the host, or force-stop Expo Go (`adb shell am force-stop host.exp.exponent`) first. After a
+  force-stop, the first link only started Expo Go and went back to the home screen; send it again.
 - **TypeScript 6 no longer includes `@types/*` packages on its own.** The tests ran, but
   `npm run typecheck` could not find `describe`, `it` or `expect`. _Fix:_ `"types": ["jest"]` in
   `tsconfig.json`; add any other package that provides global types there too.
@@ -302,6 +303,10 @@ in this project: a one-line headline, what happened, and the fix.
   `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
   dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
   tabs, which an `android` Jest project checks.
+- **jsdom matches `:focus-visible` for every focus.** A web test could not tell the keyboard's
+  focus from a mouse press's: jsdom has no notion of how the focus came, and matched
+  `:focus-visible` after a mouse press too. _Fix:_ the browser checks test the difference, and a
+  web test of a mouse press makes `:focus-visible` match nothing.
 - **A mocked answer outlived its test.** After a test of reduced motion, the carousel tests that
   followed it moved the row without animation: `jest.spyOn` returned the mock that React Native's
   Jest setup gives `AccessibilityInfo`, so `mockResolvedValue(true)` changed that mock for the rest

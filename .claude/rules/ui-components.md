@@ -89,6 +89,20 @@ paths:
   never from the window.
 - With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array.
 
+## Keyboard and focus
+
+- On the web, every focusable element shows the focus ring that `src/app/+html.tsx` gives
+  `:focus-visible`: 2 points of `theme.colors.indicator.focusRing`, 2 points clear of the element
+  (2.4.7). Browsers match `:focus-visible` for the keyboard's focus, not for a mouse press's. Never
+  remove an outline.
+- The Tab order is the visual order (2.4.3): the order of the elements, with no positive
+  `tabIndex`. In the carousel, the cards' links come first, then the controls below the row.
+- A scroll view clips the focus ring of what it holds, so it leaves room for the ring, as the car
+  row does below its cards.
+- The keyboard's focus never ends up cut at the window's edge (2.4.11): a card that it reaches comes
+  fully into view (`useRevealFocusedCard`). A mouse press never moves content, which would move a
+  link away from under the pointer before the click.
+
 ## Motion
 
 - Motion follows `useReduceMotion` (`src/hooks`): with reduced motion, a scroll that a control
