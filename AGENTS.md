@@ -176,8 +176,8 @@ The target is WCAG 2.2 level AA on the web, iOS and Android.
   that is never hidden (2.1.1, 2.4.3, 2.4.7, 2.4.11).
 - Swiping always has a single-tap alternative (2.5.7). Touch targets are 44 × 44 pt, and never
   smaller than 24 × 24 (2.5.8).
-- Text scales with the system font size without clipping (1.4.4), and pages reflow at 320 CSS px
-  (1.4.10).
+- Text scales with the system font size without clipping (1.4.4), pages reflow at 320 CSS px
+  (1.4.10), and the text spacing of 1.4.12 cuts no text. `e2e/reflow.spec.ts` checks both.
 - Status messages are announced without moving focus (4.1.3).
 - Motion follows the system's reduced-motion setting.
 - A deliberate departure from the design for accessibility has a comment naming the WCAG criterion.
@@ -345,6 +345,11 @@ in this project: a one-line headline, what happened, and the fix.
   and `role` and `aria-label` are not among those props. React Native Testing Library renders every
   view. _Fix:_ `collapsable={false}` on such a container, and a check of the device's accessibility
   tree (`adb shell uiautomator dump`, `maestro hierarchy`).
+- **A vertical scroll view of React Native Web hides what is wider than itself.** It sets
+  `overflow-x: hidden`, so content wider than a narrow window, inside the page's `role="main"`
+  scroll view, was cut off without making the page scroll sideways. _Fix:_ the reflow check also
+  looks for cut text, and above a scroll view it checks the scroll view's own view, which must not
+  be cut either.
 - **jsdom matches `:focus-visible` for every focus.** A web test could not tell the keyboard's
   focus from a mouse press's: jsdom has no notion of how the focus came, and matched
   `:focus-visible` after a mouse press too. _Fix:_ the browser checks test the difference, and a

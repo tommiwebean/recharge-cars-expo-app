@@ -112,6 +112,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
 - A pointer check hovers and presses each kind of control and reads its computed style, as
   `e2e/pointer.spec.ts` does; a check of motion records the opacities that an element goes through
   with a `MutationObserver`, instead of timing samples.
+- Every page, and every state that shows other text, is in `e2e/reflow.spec.ts`: at 320 × 256 CSS
+  pixels it neither scrolls sideways nor cuts text (WCAG 1.4.10), and with the text spacing of WCAG
+  1.4.12 it cuts no text.
 - A keyboard check presses Tab through the page and checks every stop, as `e2e/keyboard.spec.ts`
   does: the focused element's name, its focus ring, and that neither the ring nor the card that
   holds the focus lies outside the window or an element that clips it.
