@@ -1,0 +1,15 @@
+# An unknown address shows the not-found page, whose link leads to the list.
+appId: io.github.tommiwebean.rechargecars
+name: Open an unknown address
+---
+- launchApp:
+    clearState: true
+- stopApp
+- openLink: rechargecars://no-such-page
+- extendedWaitUntil:
+    visible: 'Page not found'
+    timeout: 60000
+- tapOn: 'Back to all cars'
+- extendedWaitUntil:
+    visible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+    timeout: 60000

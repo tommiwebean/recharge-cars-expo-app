@@ -1,0 +1,39 @@
+# The car pages and the way back. "Back to all cars" returns to the list that is on the stack, so
+# Android's back button afterwards leaves the app instead of opening the car page again. A link to
+# a car page opens it on top of the list, so the way back leads to the list. Maestro cannot make
+# the edge swipe that goes back on iOS, so there the flow goes back with the app's link, and the
+# navigation tests check the stack.
+appId: io.github.tommiwebean.rechargecars
+name: Open the car pages and go back to the list
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+    timeout: 60000
+- tapOn: 'Learn about XC90 Recharge plug-in hybrid'
+- assertVisible: 'Back to all cars'
+- tapOn: 'Back to all cars'
+- assertVisible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertNotVisible: 'Back to all cars'
+- stopApp
+- openLink: rechargecars://shop/s60-recharge
+- extendedWaitUntil:
+    visible: 'Back to all cars'
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: 'Back to all cars'
+- assertVisible: 'XC90 Recharge plug-in hybrid, 1 of 8'
