@@ -31,6 +31,15 @@ describe('useActiveStop', () => {
     expect(result.current.activeIndex).toBe(index);
   });
 
+  it('keeps the offset that the row last reported, also within a stop', async () => {
+    const { result } = await renderHook(() => useActiveStop(PHONE_STOPS));
+
+    await act(() => result.current.onScroll(scrolledTo(100)));
+    await act(() => result.current.onScroll(scrolledTo(150)));
+
+    expect(result.current.offset.current).toBe(150);
+  });
+
   it('stays at a stop that the row still exists for when the stops become fewer', async () => {
     const { result, rerender } = await renderHook(
       ({ stops }: { stops: readonly number[] }) => useActiveStop(stops),
