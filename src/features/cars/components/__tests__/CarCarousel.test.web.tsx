@@ -155,3 +155,54 @@ describe('the previous and next buttons on the web', () => {
     expect(document.activeElement).toBe(next());
   });
 });
+
+/**
+ * Makes `:focus-visible` match nothing, as a browser does after a mouse press: browsers match it
+ * for the keyboard's focus only, and jsdom for every focus.
+ */
+function matchFocusVisibleAsAfterAMousePress() {
+  const matches = Element.prototype.matches;
+  jest.spyOn(Element.prototype, 'matches').mockImplementation(function (
+    this: Element,
+    selectors: string,
+  ) {
+    return selectors !== ':focus-visible' && matches.call(this, selectors);
+  });
+}
+
+describe('a card that receives the focus on the web', () => {
+  const link = (name: string) => screen.getByRole('link', { name });
+
+  it('comes fully into view when the keyboard brings the focus', () => {
+    render(<CarCarousel cars={cars} width={1280} />);
+    const scrollTo = jest.spyOn(screen.getByRole('list'), 'scrollTo');
+
+    // jsdom matches :focus-visible for every focus, as a browser does for the keyboard's.
+    link('Learn about V90 Recharge plug-in hybrid').focus();
+
+    // The fifth card comes whole at the second stop, the nearest one that shows all of it.
+    expect(scrollTo).toHaveBeenCalledWith({ x: 314, animated: false });
+  });
+
+  it('moves the row only as far as the card needs', () => {
+    render(<CarCarousel cars={cars} width={1280} />);
+    // The row at the fourth stop, which shows the fourth to the seventh cars.
+    scrollRowTo(942);
+    const scrollTo = jest.spyOn(screen.getByRole('list'), 'scrollTo');
+
+    link('Learn about XC60 Recharge plug-in hybrid').focus();
+
+    expect(scrollTo).toHaveBeenCalledWith({ x: 314, animated: false });
+  });
+
+  it('stays where it is when a mouse press brings the focus', () => {
+    render(<CarCarousel cars={cars} width={1280} />);
+    const scrollTo = jest.spyOn(screen.getByRole('list'), 'scrollTo');
+    const v90 = link('Learn about V90 Recharge plug-in hybrid');
+    matchFocusVisibleAsAfterAMousePress();
+
+    v90.focus();
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
