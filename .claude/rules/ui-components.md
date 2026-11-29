@@ -96,7 +96,20 @@ paths:
   (`src/features/cars/carouselLayout.ts`), where tests cover every width. A component never
   computes a scroll offset of its own, and the width comes from `CarBrowser`, which measures it,
   never from the window.
-- With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array.
+- With `Link asChild`, the child takes one style object: Expo Router's `Slot` rejects an array and
+  drops a style function. A link's feedback therefore goes on a view inside it, through Pressable's
+  children function, as `TextLink` and `ChevronLink` do.
+
+## Pointer and press feedback
+
+- Every control shows the pointer over it, with a light background (`hoverFeedback` in
+  `src/components/ui/feedback.ts`) or an underline. A filled control, such as the chosen chip,
+  underlines its label instead.
+- A pressed control shrinks a little (`pressFeedback`) instead of dimming, so its text and
+  indicators keep their contrast; a test checks every text and indicator colour of the theme on the
+  hover background too.
+- iOS and Android have no pointer, so only the press shows there. A busy button gives no feedback,
+  because it ignores presses.
 
 ## Keyboard and focus
 
@@ -115,7 +128,12 @@ paths:
 ## Motion
 
 - Motion follows `useReduceMotion` (`src/hooks`): with reduced motion, a scroll that a control
-  starts jumps to its end instead of animating.
+  starts jumps to its end instead of animating, and nothing fades or pulses.
+- A new result fades in with `useFadeIn`, as the filtered cars do; pressing the chosen chip again
+  is no new result. A loading state pulses gently with `usePulse`, as the skeleton does. Both stop
+  when their component unmounts.
+- Animations take `NATIVE_DRIVER` (`src/hooks/nativeDriver.ts`): the native driver on iOS and
+  Android, and none on the web, where React Native Web warns about it.
 
 ## Platforms
 
