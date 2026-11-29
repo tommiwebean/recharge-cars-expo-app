@@ -70,8 +70,8 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   counts the `onRender` calls. To count a child component's renders, the test mocks its module with
   `jest.fn(actual.Component)`, as `CarCarousel.test.tsx` does.
 - React Native Testing Library renders every view, but React Native's renderer flattens a view
-  that no prop keeps, with its role and name. A test of a group's role also checks
-  `collapsable={false}`, and the pull request checks the device's accessibility tree.
+  that no prop keeps, with its role and name. A test of a group's role, or of a row's items, also
+  checks `collapsable={false}`, and the pull request checks the device's accessibility tree.
 - Queries leave out elements hidden from assistive technology. A test that checks a hidden
   element, such as an icon, passes `{ includeHiddenElements: true }`.
 - Jest's `ScrollView` mock puts its methods on the prototype, so a test of where a control scrolls

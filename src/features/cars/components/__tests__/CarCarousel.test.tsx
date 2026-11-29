@@ -44,6 +44,17 @@ describe('CarCarousel', () => {
     expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(cars.length);
   });
 
+  it('keeps every card in a view of its own, so a screen reader reads one card before the next', async () => {
+    await render(<CarCarousel cars={cars} width={390} />);
+
+    const [content] = screen.getByTestId('car-row').children;
+    const cards = typeof content === 'string' ? [] : content?.children;
+    expect(cards).toHaveLength(cars.length);
+    // React Native's renderer flattens a view without collapsable={false}. The cards' texts and
+    // links would then share one parent, which iOS and Android read in rows across the cards.
+    for (const card of cards ?? []) expect(card).toHaveProp('collapsable', false);
+  });
+
   it.each([
     ['a phone', 390, [0, 306, 612, 918, 1224, 1530, 1836, 2090]],
     ['a tablet', 768, [0, 306, 612, 918, 1224, 1530, 1712]],
