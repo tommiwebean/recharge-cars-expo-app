@@ -160,3 +160,61 @@ describe('the previous and next buttons', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ x: 314, animated: false });
   });
 });
+
+describe('the pagination dots', () => {
+  const dot = (name: string) => screen.getByRole('button', { name });
+  const DOT_NAME = /, \d+ of \d+$/;
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
+
+  beforeEach(() => {
+    scrollTo.mockClear();
+  });
+
+  it.each([
+    ['a phone', 390, 8, 'S60 Recharge plug-in hybrid, 8 of 8'],
+    // The last stop shows the S90 and the S60 whole.
+    ['a tablet', 768, 7, 'S90 Recharge plug-in hybrid, 7 of 7'],
+    [
+      'a window narrower than a card and its padding',
+      320,
+      8,
+      'S60 Recharge plug-in hybrid, 8 of 8',
+    ],
+  ])(
+    'appear on %s, one for each stop, named after its car',
+    async (_window, width, count, last) => {
+      await render(<CarCarousel cars={cars} width={width} />);
+
+      expect(screen.getAllByRole('button', { name: DOT_NAME })).toHaveLength(count);
+      expect(dot(`XC90 Recharge plug-in hybrid, 1 of ${count}`)).toBeSelected();
+      expect(dot(last)).not.toBeSelected();
+    },
+  );
+
+  it('follow the row as it scrolls', async () => {
+    await render(<CarCarousel cars={cars} width={390} />);
+
+    await scrollRowTo(612);
+
+    expect(dot('XC40 Recharge plug-in hybrid, 3 of 8')).toBeSelected();
+    expect(dot('XC90 Recharge plug-in hybrid, 1 of 8')).not.toBeSelected();
+  });
+
+  it('move the row to the stop of a pressed dot', async () => {
+    await render(<CarCarousel cars={cars} width={390} />);
+
+    await fireEvent.press(dot('XC40 Recharge pure electric, 4 of 8'));
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 918, animated: true });
+  });
+
+  it.each([
+    ['a desktop', 1280, cars],
+    ['a phone where every card fits', 390, cars.slice(0, 1)],
+    ['a window not yet measured', 0, cars],
+  ])('do not appear on %s', async (_case, width, shown) => {
+    await render(<CarCarousel cars={shown} width={width} />);
+
+    expect(screen.queryAllByRole('button', { name: DOT_NAME })).toHaveLength(0);
+  });
+});
