@@ -6,6 +6,9 @@ import { expect, test } from './fixtures';
 
 const CAR_NAMES = shippedCars.map(({ modelName, modelType }) => `${modelName} ${modelType}`);
 
+/** The chips of the filter above the carousel, the first stops of Tab on the page. */
+const FILTER_CHIPS = ['All', 'SUV', 'Estate', 'Sedan'];
+
 /** A colour of the theme as a browser computes it, such as "rgb(28, 107, 186)". */
 function rgb(hex: string) {
   const [red, green, blue] = [1, 3, 5].map((start) =>
@@ -93,12 +96,13 @@ function controlNames(desktop: boolean) {
 }
 
 test.describe('the keyboard in the carousel', () => {
-  test('moves through the cards’ links and then the controls in visual order, each in view with its focus ring', async ({
+  test('moves through the filter, the cards’ links and then the controls in visual order, each in view with its focus ring', async ({
     page,
   }, testInfo) => {
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'Cars' }).getByRole('listitem')).toHaveCount(8);
     const path = [
+      ...FILTER_CHIPS,
       ...CAR_NAMES.flatMap((car) => [`Learn about ${car}`, `Shop ${car}`]),
       ...controlNames(testInfo.project.name === 'desktop'),
     ];
@@ -153,7 +157,9 @@ test.describe('the keyboard in the carousel', () => {
       const link = page.getByRole('link', { name: `Learn about ${CAR_NAMES[2]}` });
       await expect(link).toBeVisible();
 
-      for (let press = 0; press < 5; press += 1) await page.keyboard.press('Tab');
+      // Past the filter's chips and the first two cards' links.
+      const presses = FILTER_CHIPS.length + 5;
+      for (let press = 0; press < presses; press += 1) await page.keyboard.press('Tab');
 
       await expect(link).toBeFocused();
       await expectFocusInView(page);

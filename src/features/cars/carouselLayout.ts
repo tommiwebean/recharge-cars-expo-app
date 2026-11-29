@@ -4,6 +4,9 @@ import { theme } from '@/theme';
 /** A desktop window shows this many cards across, as in the design. */
 const CARDS_ACROSS_ON_DESKTOP = 4;
 
+/** The space before the first card and after the last, which the filter above the row lines up with. */
+export const ROW_PADDING = theme.spacing.lg;
+
 /** The geometry of the car row in a window of a given width. */
 export type CarouselLayout = {
   /** The width of the window that the row fills. */
@@ -32,7 +35,7 @@ export type CarouselLayout = {
  * most phones.
  */
 export function carouselLayout(viewportWidth: number, cardCount: number): CarouselLayout {
-  const padding = theme.spacing.lg;
+  const padding = ROW_PADDING;
   const desktop = breakpointFor(viewportWidth) === 'lg';
   const gap = desktop ? theme.spacing.lg : theme.spacing.md;
   const cardWidth = desktop
