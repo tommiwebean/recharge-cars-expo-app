@@ -148,7 +148,9 @@ describe('the previous and next buttons', () => {
   });
 
   it('move the row without animation when the system reduces motion', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    // React Native's Jest setup mocks the query already, so the test changes only its next answer:
+    // a lasting one would reach the tests after it.
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValueOnce(true);
     await render(<CarCarousel cars={cars} width={1280} />);
     // Let the system's answer arrive.
     await act(async () => {});
