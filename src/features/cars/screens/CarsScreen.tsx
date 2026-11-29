@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,7 +22,12 @@ import { loadErrorHint } from '../loadErrorHint';
  * heading, so its heading is for assistive technology only; it takes the focus when a retry brings
  * the cars (WCAG 2.4.3).
  */
-export function CarsScreen() {
+type Props = {
+  /** The `bodyType` search parameter: an array when the address gives it more than once. */
+  bodyType: string | string[] | undefined;
+};
+
+export function CarsScreen({ bodyType }: Props) {
   const cars = useCars();
   const heading = useFocusOnRecovery(cars.status);
 
@@ -56,7 +62,14 @@ export function CarsScreen() {
           />
         </View>
         {/* Only once the cars have loaded, because it reads the width (the hydration rule). */}
-        {cars.status === 'success' && cars.cars.length > 0 && <CarBrowser cars={cars.cars} />}
+        {cars.status === 'success' && cars.cars.length > 0 && (
+          <CarBrowser
+            cars={cars.cars}
+            bodyType={bodyType}
+            // A choice replaces the parameter rather than adding a page to the history.
+            onChooseBodyType={(next) => router.setParams({ bodyType: next })}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { AccessibilityInfo, Dimensions } from 'react-native';
 
 import shippedCars from '../../../../../public/api/cars.json';
@@ -122,5 +122,55 @@ describe('the car list', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeOnTheScreen();
     expect(screen.getByText(TRY_LATER)).toBeOnTheScreen();
     expect(mockedFetchCars).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the body type in the address', () => {
+  /** Opens the list at an address and waits for its cars. */
+  async function openAt(url: string) {
+    const router = await renderRouter('./src/app', { initialUrl: url });
+    await screen.findByRole('radio', { name: 'All' });
+    return router;
+  }
+
+  it('opens the list filtered to sedans from /?bodyType=sedan', async () => {
+    await openAt('/?bodyType=sedan');
+
+    expect(screen.getByRole('radio', { name: 'Sedan' })).toBeChecked();
+    expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(2);
+  });
+
+  it.each([
+    ['an unknown body type', '/?bodyType=truck', { bodyType: 'truck' }],
+    ['a repeated parameter', '/?bodyType=sedan&bodyType=suv', { bodyType: ['sedan', 'suv'] }],
+  ])('shows every car for %s, and leaves the address as it is', async (_case, url, params) => {
+    const router = await openAt(url);
+
+    expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(cars.length);
+    expect(router.getSearchParams()).toEqual(params);
+  });
+
+  it('shows every car for a body type that no car has', async () => {
+    mockedFetchCars.mockResolvedValue(cars.filter((car) => car.bodyType !== 'sedan'));
+    await openAt('/?bodyType=sedan');
+
+    expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Sedan' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(6);
+  });
+
+  it('puts a chosen body type in the address, and All takes it out, without a history entry', async () => {
+    const router = await openAt('/');
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'SUV' }));
+    expect(router.getSearchParams()).toEqual({ bodyType: 'suv' });
+    expect(testRouter.canGoBack()).toBe(false);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
+    // The parameter that the screen reads is gone. On iOS and Android, Expo Router's route info
+    // still writes it as "bodyType=undefined"; the browser checks test the web's address.
+    expect(router.getSearchParams().bodyType).toBeUndefined();
+    expect(testRouter.canGoBack()).toBe(false);
   });
 });

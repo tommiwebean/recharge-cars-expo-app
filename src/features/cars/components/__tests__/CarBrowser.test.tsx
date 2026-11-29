@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { AccessibilityInfo, Dimensions } from 'react-native';
 
 import shippedCars from '../../../../../public/api/cars.json';
@@ -8,6 +9,13 @@ import { CarBrowser } from '../CarBrowser';
 
 // The shipped file holds valid cars, as the shipped data test checks.
 const cars = shippedCars as Car[];
+
+/** The browser with its body type in state, where the car list keeps it in the address. */
+function Browser() {
+  const [bodyType, setBodyType] = useState<string>();
+  return <CarBrowser cars={cars} bodyType={bodyType} onChooseBodyType={setBodyType} />;
+}
+
 const PHONE_STOPS = [0, 306, 612, 918, 1224, 1530, 1836, 2090];
 const DESKTOP_STOPS = [0, 314, 628, 942, 1256];
 
@@ -16,7 +24,7 @@ describe('CarBrowser', () => {
     const window = Dimensions.get('window');
     Dimensions.set({ window: { ...window, width: 1280 } });
     try {
-      await render(<CarBrowser cars={cars} />);
+      await render(<Browser />);
 
       expect(screen.getByTestId('car-row')).toHaveProp('snapToOffsets', DESKTOP_STOPS);
     } finally {
@@ -25,7 +33,7 @@ describe('CarBrowser', () => {
   });
 
   it('lays the row out for the width that it measures', async () => {
-    await render(<CarBrowser cars={cars} />);
+    await render(<Browser />);
 
     await fireEvent(screen.getByTestId('car-browser'), 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 600 } },
@@ -51,7 +59,7 @@ describe('the body type filter', () => {
   });
 
   it('offers All and the body types of the cars, in their order, with All chosen', async () => {
-    await render(<CarBrowser cars={cars} />);
+    await render(<Browser />);
 
     const chips = screen.getAllByRole('radio');
     expect(chips).toHaveLength(4);
@@ -63,7 +71,7 @@ describe('the body type filter', () => {
   });
 
   it('shows the cars of a chosen body type and says so, after the choice only', async () => {
-    await render(<CarBrowser cars={cars} />);
+    await render(<Browser />);
     expect(announce).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Sedan' }));
@@ -75,7 +83,7 @@ describe('the body type filter', () => {
   });
 
   it('starts the carousel again at its first card', async () => {
-    await render(<CarBrowser cars={cars} />);
+    await render(<Browser />);
     await measureWidth(390);
     await fireEvent.scroll(screen.getByTestId('car-row'), {
       nativeEvent: { contentOffset: { x: 612, y: 0 } },
@@ -92,7 +100,7 @@ describe('the body type filter', () => {
   });
 
   it('keeps the width that it has measured when a choice starts the carousel again', async () => {
-    await render(<CarBrowser cars={cars} />);
+    await render(<Browser />);
     await measureWidth(1280);
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Sedan' }));
