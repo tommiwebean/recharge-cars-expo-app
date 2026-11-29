@@ -49,6 +49,13 @@ paths:
   On the web a disabled button leaves the focus order, so a press that disables its own button
   hands the focus to another control with `useFocusHandover` (2.4.3). The handover waits for the
   render that disables the button, because the other control may be disabled until then.
+- A single choice among a few options is a `ChoiceChips`. iOS and Android present it as radio
+  buttons in a radio group, checked or not; the web as toggle buttons in a named group, with
+  `aria-pressed`, because a radio group would promise the arrow keys. The chosen chip is filled, so
+  its state does not rest on colour alone (1.4.1).
+- A view that only gives its children a role or a name, such as a radio group or a tab list, has
+  `collapsable={false}`. React Native's renderer flattens a view that no other prop keeps, and its
+  role and name go with it.
 - Pagination dots are a `PaginationDots`, one for each stop of a row, each named
   "{page}, {n} of {total}". Each platform presents them its own way: on Android as tabs in a tab
   list; on iOS as buttons, because React Native gives the tab role no trait there; on the web as
@@ -70,6 +77,8 @@ paths:
 - A message that is not an error, such as an empty result, is a `StatusMessage`. Render it in
   every state, empty until there is a message: a browser announces text that arrives in a status
   region already on the page, not a region inserted with its text.
+- When the screen shows the result itself, as the filtered cards do, the message is for a screen
+  reader only: the `StatusMessage` goes inside `VisuallyHidden`.
 - A live region announces content that is inserted or changed. To announce the same message again,
   such as a retry that failed, give the region a new `key`, never the control that has the focus.
 - A failed load is a `LoadError`. The screen gives it the message and the hint; it keeps the error
