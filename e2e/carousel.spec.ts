@@ -125,3 +125,54 @@ test.describe('the previous and next buttons', () => {
     await expect(page.getByRole('button', { name: /^(Previous|Next) cars$/ })).toHaveCount(0);
   });
 });
+
+test.describe('the pagination dots', () => {
+  test('move the row to the cars of a dot on a phone', async ({ page }, testInfo) => {
+    test.skip(
+      testInfo.project.name === 'desktop',
+      'A desktop gets previous and next buttons instead.',
+    );
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Cars' }).getByRole('list');
+    const dots = page.getByRole('group', { name: 'Choose cars to show' }).getByRole('button');
+    const first = page.getByRole('button', { name: 'XC90 Recharge plug-in hybrid, 1 of 8' });
+    const third = page.getByRole('button', { name: 'XC40 Recharge plug-in hybrid, 3 of 8' });
+
+    await expect(dots).toHaveCount(8);
+    await expect(first).toHaveAttribute('aria-current', 'true');
+
+    await third.click();
+
+    // The third card's stop is two cards and two gaps from the start: 2 × (290 + 16).
+    await expect.poll(() => row.evaluate((element) => element.scrollLeft)).toBeCloseTo(612, 0);
+    await expect(third).toHaveAttribute('aria-current', 'true');
+    await expect(first).not.toHaveAttribute('aria-current');
+    await expectNoAxeViolations(page);
+  });
+
+  test('have targets of at least 24 by 24 pixels (WCAG 2.5.8)', async ({ page }, testInfo) => {
+    test.skip(
+      testInfo.project.name === 'desktop',
+      'A desktop gets previous and next buttons instead.',
+    );
+    await page.goto('/');
+    const dots = page.getByRole('group', { name: 'Choose cars to show' }).getByRole('button');
+    await expect(dots).toHaveCount(8);
+
+    const sides = await dots.evaluateAll((elements) =>
+      elements.flatMap((element) => {
+        const { width, height } = element.getBoundingClientRect();
+        return [width, height];
+      }),
+    );
+    expect(Math.min(...sides)).toBeGreaterThanOrEqual(24);
+  });
+
+  test('are not shown on a desktop', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'A phone shows them.');
+    await page.goto('/');
+    await expect(cards(page)).toHaveCount(8);
+
+    await expect(page.getByRole('group', { name: 'Choose cars to show' })).toHaveCount(0);
+  });
+});

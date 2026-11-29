@@ -1,9 +1,19 @@
 import { memo, useMemo, useRef } from 'react';
-import { Platform, ScrollView, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type ViewStyle,
+} from 'react-native';
 
+import { PaginationDots } from '@/components/ui/PaginationDots';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { theme } from '@/theme';
 import { breakpointFor } from '@/theme/breakpoints';
 
+import { formatCarName } from '../carNames';
 import { carouselLayout } from '../carouselLayout';
 import { useActiveStop } from '../hooks/useActiveStop';
 import type { Car } from '../types';
@@ -29,9 +39,9 @@ type Props = {
 
 /**
  * The cars in a row that comes to rest at a card on every platform, with its geometry from
- * `carouselLayout`, and on a desktop the previous and next buttons. A scroll renders it again only
- * when the row comes nearer to another stop, and its cards keep their props, so they do not render
- * again.
+ * `carouselLayout`: below it, the previous and next buttons on a desktop and pagination dots on
+ * smaller screens. A scroll renders it again only when the row comes nearer to another stop, and
+ * its cards keep their props, so they do not render again.
  */
 export function CarCarousel({ cars, width }: Props) {
   const layout = useMemo(() => carouselLayout(width, cars.length), [width, cars.length]);
@@ -71,14 +81,24 @@ export function CarCarousel({ cars, width }: Props) {
         ))}
       </ScrollView>
       {/* Hidden when every card fits, which includes a width that is not known yet. */}
-      {desktop && layout.scrolls && (
-        <CarouselButtons
-          activeIndex={activeIndex}
-          lastIndex={layout.stops.length - 1}
-          onMove={scrollToStop}
-          padding={layout.padding}
-        />
-      )}
+      {layout.scrolls &&
+        (desktop ? (
+          <CarouselButtons
+            activeIndex={activeIndex}
+            lastIndex={layout.stops.length - 1}
+            onMove={scrollToStop}
+            padding={layout.padding}
+          />
+        ) : (
+          <PaginationDots
+            label="Choose cars to show"
+            // Each stop brings its car into view: at the start of the row, or whole at its end.
+            pages={cars.slice(0, layout.stops.length).map(formatCarName)}
+            activeIndex={activeIndex}
+            onSelect={scrollToStop}
+            style={styles.dots}
+          />
+        ))}
     </View>
   );
 }
@@ -92,4 +112,8 @@ const CarouselItem = memo(function CarouselItem({ car, width, layout }: ItemProp
       <CarCard car={car} layout={layout} />
     </View>
   );
+});
+
+const styles = StyleSheet.create({
+  dots: { marginTop: theme.spacing.md },
 });
