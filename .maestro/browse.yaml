@@ -1,0 +1,26 @@
+# Browsing: a swipe moves the row by one card, a pagination dot brings its car into view, and the
+# selected dot follows the row.
+appId: io.github.tommiwebean.rechargecars
+name: Browse the cars
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      text: 'XC90 Recharge plug-in hybrid, 1 of 8'
+      selected: true
+    timeout: 60000
+- swipe:
+    start: 85%, 40%
+    end: 15%, 40%
+    duration: 800
+- waitForAnimationToEnd
+- assertVisible:
+    text: 'XC60 Recharge plug-in hybrid, 2 of 8'
+    selected: true
+- tapOn: 'V60 Recharge plug-in hybrid, 6 of 8'
+- waitForAnimationToEnd
+- assertVisible:
+    text: 'V60 Recharge plug-in hybrid, 6 of 8'
+    selected: true
+- assertVisible: 'Learn about V60 Recharge plug-in hybrid'

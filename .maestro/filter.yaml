@@ -1,0 +1,21 @@
+# Filtering: a chip shows the cars of its body type and All every car again. A link with a filter
+# opens the list filtered, also when the link starts the app.
+appId: io.github.tommiwebean.rechargecars
+name: Filter the cars by body type
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+    timeout: 60000
+- tapOn: 'Sedan'
+- assertVisible: 'S90 Recharge plug-in hybrid, 1 of 2'
+- assertNotVisible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+- tapOn: 'All'
+- assertVisible: 'XC90 Recharge plug-in hybrid, 1 of 8'
+- stopApp
+- openLink: rechargecars://?bodyType=estate
+- extendedWaitUntil:
+    visible: 'V90 Recharge plug-in hybrid, 1 of 2'
+    timeout: 60000
+- assertNotVisible: 'XC90 Recharge plug-in hybrid, 1 of 8'
