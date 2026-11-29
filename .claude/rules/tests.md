@@ -76,6 +76,12 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   element, such as an icon, passes `{ includeHiddenElements: true }`.
 - Jest's `ScrollView` mock puts its methods on the prototype, so a test of where a control scrolls
   the row spies on `ScrollView.prototype.scrollTo`.
+- A test of an animation replaces `Animated.timing` or `Animated.loop` with an animation whose
+  `start` and `stop` it can watch, as `useFadeIn.test.ts` does.
+- React Native Testing Library's `pressIn` leaves a Pressable unpressed, so a test of the press
+  feedback runs on the web: an Enter `keyDown` presses a React Native Web Pressable, and
+  `mouseEnter` gives it the pointer. jsdom computes the shorthand `textDecoration`, not
+  `textDecorationLine`.
 - A test of reduced motion mocks `AccessibilityInfo.isReduceMotionEnabled` on iOS and Android, and
   stubs `window.matchMedia` on the web, which jsdom lacks. React Native's Jest setup mocks
   `AccessibilityInfo` already, so `jest.spyOn` returns that mock, and `jest.restoreAllMocks` cannot
@@ -103,6 +109,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   aborted request, invalid JSON) instead of changing the app.
 - A check scrolls a React Native scroll view by setting the element's `scrollLeft`: React Native
   Web replaces its `scrollTo` with React Native's.
+- A pointer check hovers and presses each kind of control and reads its computed style, as
+  `e2e/pointer.spec.ts` does; a check of motion records the opacities that an element goes through
+  with a `MutationObserver`, instead of timing samples.
 - A keyboard check presses Tab through the page and checks every stop, as `e2e/keyboard.spec.ts`
   does: the focused element's name, its focus ring, and that neither the ring nor the card that
   holds the focus lies outside the window or an element that clips it.

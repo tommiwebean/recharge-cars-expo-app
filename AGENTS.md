@@ -307,6 +307,16 @@ in this project: a one-line headline, what happened, and the fix.
   `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
   dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
   tabs, which an `android` Jest project checks.
+- **Expo Router's `Link` with `asChild` drops its child's style function.** A link's hover and
+  press styles never showed: the `Slot` that `asChild` uses merges styles as objects, so a function
+  is lost, and an array throws. _Fix:_ the feedback goes on a view inside the Pressable, through its
+  children function, as in `TextLink`.
+- **React Native Testing Library's `pressIn` leaves a Pressable unpressed.** A native test fired
+  `pressIn` and saw no pressed style: Pressable's state follows responder events. _Fix:_ web tests
+  check the press feedback, where an Enter `keyDown` presses a React Native Web Pressable.
+- **Expo's types give Pressable a `hovered` state on every platform.** `expo/types` declares
+  `hovered: boolean`, but iOS and Android leave it out of the state. _Fix:_ `isHovered` compares it
+  with `true`.
 - **Maestro cannot make the back swipe on iOS.** A flow's swipe from the screen's left edge, slow
   or fast, left the car page open, although react-native-screens keeps the gesture without a
   header. _Fix:_ on iOS the flows go back with the app's link, and the navigation tests check the
