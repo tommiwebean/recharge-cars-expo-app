@@ -51,7 +51,10 @@ export function CarCarousel({ cars, width }: Props) {
   const row = useRef<ScrollViewInstance>(null);
   const revealCard = useRevealFocusedCard(row, layout, offset);
   const desktop = breakpointFor(width) === 'lg';
-  const cardLayout: CarCardLayout = desktop ? 'inline' : 'stacked';
+  // A desktop card narrower than the design's, as in the narrowest desktop windows, stacks the model
+  // type under the name: on one line, the name would break inside the model type.
+  const cardLayout: CarCardLayout =
+    desktop && layout.cardWidth >= theme.sizes.cardWidth ? 'inline' : 'stacked';
 
   function scrollToStop(index: number) {
     row.current?.scrollTo({ x: layout.stops[index], animated: !reduceMotion });
