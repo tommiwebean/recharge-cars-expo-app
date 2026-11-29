@@ -14,6 +14,8 @@ describe('PaginationDots on Android', () => {
     expect(tabs).toHaveLength(3);
     // TalkBack does not focus the tab list itself, so the role queries leave it out.
     expect(tabs[0]?.parent).toHaveProp('role', 'tablist');
+    // React Native's renderer flattens a view without collapsable={false}, and its role with it.
+    expect(tabs[0]?.parent).toHaveProp('collapsable', false);
     expect(screen.getByRole('tab', { name: 'Blue car, 2 of 3' })).toBeSelected();
     expect(screen.getByRole('tab', { name: 'Red car, 1 of 3' })).not.toBeSelected();
   });
