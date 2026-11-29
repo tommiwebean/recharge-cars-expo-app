@@ -47,6 +47,17 @@ paths:
 - A link back to a screen that is already on the stack uses `dismissTo` on iOS and Android, as
   `BackToCarsLink` does; a plain link would push a second copy. The web keeps plain links, which
   add to the browser's history.
+- The car list keeps its filter in the address, as `/?bodyType=sedan`, so a filtered list can be
+  shared as a link. The route reads the parameter and passes it on; the list counts it only when it
+  names a body type of the cars, and shows every car for anything else, without rewriting the
+  address. A choice replaces the parameter with `router.setParams`, which adds no page to the
+  history; All sets it to `undefined`, which removes it from the web's address and from
+  `useLocalSearchParams`.
+- "Back to all cars" starts the list unfiltered on every platform, as its name says: on the web it
+  is a plain link to `/`, and on iOS and Android `dismissTo` returns to the list on the stack with
+  the link's parameters, which have no filter. Going back keeps the filter: the browser's back
+  button returns to the filtered address, and the back gesture or Android's back button returns to
+  the list as it was.
 
 ## States
 

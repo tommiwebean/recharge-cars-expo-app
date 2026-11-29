@@ -303,6 +303,17 @@ in this project: a one-line headline, what happened, and the fix.
   `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
   dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
   tabs, which an `android` Jest project checks.
+- **Expo Router writes a cleared search parameter as "undefined" in its native route info.**
+  `router.setParams({ bodyType: undefined })` removes the filter from the web's address and from
+  `useLocalSearchParams`, but on iOS and Android `getPathnameWithParams()` gave
+  `/?bodyType=undefined`. React Navigation cannot remove a parameter, because `setParams` merges.
+  _Fix:_ the app reads parameters only through `useLocalSearchParams`, and tests check
+  `getSearchParams()`.
+- **Expo Go on iOS drops a link's path when the link starts it.** On a cold start,
+  `xcrun simctl openurl` with `exp://127.0.0.1:8081/--/?bodyType=sedan`, or with a car page's path,
+  showed the unfiltered list; with Expo Go running, the same links worked, and Android handled both.
+  _Fix:_ open such links while Expo Go runs, and check cold starts in a development or release
+  build, with the app's own scheme.
 - **React Native flattened the views that only carried a role or a name.** On Android, the filter's
   chips had no radio group around them and the pagination dots no tab list, although the tests
   found both: React Native's renderer flattens a view unless one of its props needs a native view,
