@@ -44,7 +44,7 @@ removed. Before writing code that touches an Expo or React Native API:
 | `npm run lint`                | ESLint with the type-aware rules, over the whole repository; any warning fails         |
 | `npm run format`              | Format with Prettier, writing in place (`npm run format:check` only reports)           |
 | `npm run lint:unused`         | Unused files, exports and dependencies (knip): delete what it reports, never ignore it |
-| `npm test`                    | Jest: the iOS project and the web project (see `.claude/rules/tests.md`)               |
+| `npm test`                    | Jest: the iOS, Android and web projects (see `.claude/rules/tests.md`)                 |
 | `npx jest <path> -t "<name>"` | Run one test, for example to see it fail before writing the code                       |
 | `npm run test:coverage`       | The tests with coverage; fails below the thresholds in `jest.config.js`                |
 | `npx expo export -p web`      | Static web build into `dist/`                                                          |
@@ -117,8 +117,9 @@ Rules:
 - Tests find elements by role and accessible name, the way assistive technology does.
 - Error cases are part of every test list.
 - Test files sit in `__tests__/` next to the code. `Foo.test.tsx` runs against React Native
-  (React Native Testing Library); `Foo.test.web.tsx` runs against the web DOM (React Testing
-  Library in jsdom). `.claude/rules/tests.md` has the details.
+  (React Native Testing Library); `Foo.test.android.tsx` runs against React Native on Android, for
+  what Android presents differently from iOS; `Foo.test.web.tsx` runs against the web DOM (React
+  Testing Library in jsdom). `.claude/rules/tests.md` has the details.
 - Configuration, scaffolding and styling have no behaviour to drive with a test. They are verified
   with the checks and on the platforms, and the pull request says so.
 - The pull request's test plan maps each acceptance criterion to its test and shows the failing
@@ -296,3 +297,13 @@ in this project: a one-line headline, what happened, and the fix.
   `tabindex="-1"`, and jsdom then lets `focus()` land on it, which a browser never does. _Fix:_
   web tests of the focus make `focus()` skip disabled elements, as `CarCarousel.test.web.tsx`
   does, and a browser test checks the same path.
+- **React Native gives the tab role no trait on iOS.** VoiceOver would have read the pagination
+  dots as plain text, with nothing to say that a dot can be pressed: React Native 0.88 turns
+  `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
+  dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
+  tabs, which an `android` Jest project checks.
+- **A mocked answer outlived its test.** After a test of reduced motion, the carousel tests that
+  followed it moved the row without animation: `jest.spyOn` returned the mock that React Native's
+  Jest setup gives `AccessibilityInfo`, so `mockResolvedValue(true)` changed that mock for the rest
+  of the file, and `jest.restoreAllMocks` cannot undo it. _Fix:_ change only the next answer, with
+  `mockResolvedValueOnce`.
