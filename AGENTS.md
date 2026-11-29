@@ -50,6 +50,7 @@ removed. Before writing code that touches an Expo or React Native API:
 | `npx expo export -p web`      | Static web build into `dist/`                                                          |
 | `npm run test:e2e`            | Browser checks (Playwright, axe) against `dist/`; run the export first                 |
 | `npx expo-doctor`             | Check the configuration and that the packages match the SDK                            |
+| `maestro test .maestro`       | Native end-to-end flows against a release build (`.maestro/README.md`)                 |
 
 `npm run test:e2e` needs Chromium, installed once with `npx playwright install chromium`.
 
@@ -106,6 +107,9 @@ Rules:
   weekly and opens pull requests for npm security fixes; those pull requests go through the same
   review and approval, between tickets.
 - CodeQL's default setup scans the JavaScript, TypeScript and workflow code on every pull request.
+- The Maestro flows in `.maestro/` are not in CI: a release build and an emulator take tens of
+  minutes per run. They run locally before a release and after a change to navigation, links or
+  native behaviour; `.maestro/README.md` explains how.
 
 ## Test-driven development
 
@@ -303,6 +307,17 @@ in this project: a one-line headline, what happened, and the fix.
   `role="tab"` into no iOS trait but `selected`, and `role="tablist"` into none. _Fix:_ on iOS the
   dots are buttons with the selected state, as in React Navigation's tab bar; Android keeps its
   tabs, which an `android` Jest project checks.
+- **Maestro cannot make the back swipe on iOS.** A flow's swipe from the screen's left edge, slow
+  or fast, left the car page open, although react-native-screens keeps the gesture without a
+  header. _Fix:_ on iOS the flows go back with the app's link, and the navigation tests check the
+  stack; Android's back button is Maestro's `back`.
+- **An Android release build compiles the native code for four architectures.**
+  `npx expo run:android --variant release` built each architecture in `android/gradle.properties`
+  and ran out of disk space. _Fix:_ build only the emulator's architecture with Gradle
+  (`-PreactNativeArchitectures=arm64-v8a`), as `.maestro/README.md` shows.
+- **`npx expo run:ios` does not end after it opens the app.** It goes on to show the app's logs,
+  so a script that waits for it to end waits for ever. _Fix:_ wait for "Build Succeeded" and the
+  app, then stop the command.
 - **Expo Router writes a cleared search parameter as "undefined" in its native route info.**
   `router.setParams({ bodyType: undefined })` removes the filter from the web's address and from
   `useLocalSearchParams`, but on iOS and Android `getPathnameWithParams()` gave

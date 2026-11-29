@@ -54,6 +54,9 @@ app and are public, so they never hold a secret.
 
 Any lint warning fails `npm run lint`.
 
+The native end-to-end flows run with [Maestro](https://maestro.dev) against release builds on an
+iOS Simulator and an Android Emulator; [`.maestro/README.md`](.maestro/README.md) explains how.
+
 ## How the work is done
 
 The work is planned as issues with acceptance criteria and test lists, built test-first on its own
