@@ -49,7 +49,13 @@ type Props = {
  */
 export function PaginationDots({ label, pages, activeIndex, onSelect, style }: Props) {
   return (
-    <View {...semantics.group(label)} style={[styles.dots, style]}>
+    <View
+      {...semantics.group(label)}
+      // React Native would flatten a view that only gives its children a role, and the tab list
+      // with it.
+      collapsable={false}
+      style={[styles.dots, style]}
+    >
       {pages.map((page, index) => (
         <Pressable
           // A dot is its place in the row, so its index is its identity.
