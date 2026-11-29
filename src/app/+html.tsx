@@ -3,6 +3,17 @@ import type { CSSProperties, PropsWithChildren } from 'react';
 
 import { theme } from '@/theme';
 
+const { focusRing } = theme.sizes;
+
+/**
+ * The focus ring of every focusable element (WCAG 2.4.7). Browsers match `:focus-visible` when the
+ * keyboard moves the focus, not when a mouse press does.
+ */
+const FOCUS_RING = `:focus-visible {
+  outline: ${focusRing.width}px solid ${theme.colors.indicator.focusRing};
+  outline-offset: ${focusRing.offset}px;
+}`;
+
 const NOSCRIPT: CSSProperties = {
   margin: 0,
   padding: theme.spacing.lg,
@@ -13,8 +24,8 @@ const NOSCRIPT: CSSProperties = {
 };
 
 /**
- * The HTML around every pre-rendered page: Expo's default, plus a message for a browser without
- * JavaScript, which sees the loading state that the app would replace.
+ * The HTML around every pre-rendered page: Expo's default, plus the focus ring and a message for a
+ * browser without JavaScript, which sees the loading state that the app would replace.
  */
 export default function Root({ children }: PropsWithChildren) {
   // Expo hands the root the page's title, styles and scripts; a custom root has to place them.
@@ -27,6 +38,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <ScrollViewStyleReset />
+        <style dangerouslySetInnerHTML={{ __html: FOCUS_RING }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
