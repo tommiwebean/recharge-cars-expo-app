@@ -64,6 +64,10 @@ paths:
   list; on iOS as buttons, because React Native gives the tab role no trait there; on the web as
   buttons in a named group, with `aria-current` on the dot in view, because tabs would promise tab
   panels and arrow keys. The dot in view is larger as well as darker (1.4.1).
+- The dots stay separate controls, not one adjustable element as iOS's page control is: the
+  audit compared both on devices. A dot leads straight to its car, and React Native hands
+  VoiceOver's swipe to JavaScript only after VoiceOver has read the old value, so an adjustable
+  element's new place would need an announcement of its own and could be heard twice.
 
 ## Loading
 
