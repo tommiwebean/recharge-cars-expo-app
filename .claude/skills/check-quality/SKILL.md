@@ -20,6 +20,10 @@ again from the top.
 8. **Browser checks.** `npm run test:e2e`, against the export from step 7 (needs Chromium once:
    `npx playwright install chromium`). Run it whenever `src/`, `e2e/` or the app's configuration
    changed; otherwise report it as skipped with the reason.
+9. **Native flows.** When navigation, links or native behaviour changed, build the release app and
+   run `maestro --device <id> test .maestro` on an iOS Simulator and an Android Emulator, then
+   restore the npm scripts that the build rewrote (`.maestro/README.md`). Without a simulator or an
+   emulator, report it as skipped.
 
 Report a table with one row per check: passed, failed (with the first error) or skipped (with the
 reason). Never report a check as passed unless its command ran in this session and exited with 0.
