@@ -48,9 +48,13 @@ describe('carouselLayout', () => {
     expect(layout.stops.at(-1)).toBe(lastCardEnd + layout.padding - PHONE);
   });
 
-  it('stops at the end of the row even when no card starts past it', () => {
-    // At 300 points the last card starts at 2142, short of the row's end at 2180.
-    expect(carouselLayout(300, 8).stops.slice(-2)).toEqual([2142, 2180]);
+  it('stops once per card in a window narrower than a card and its padding', () => {
+    // At 300 points the last card starts at 2142, short of the row's end at 2180. The end is no
+    // stop of its own: each stop has a card for its pagination dot to name.
+    const { stops } = carouselLayout(300, 8);
+
+    expect(stops).toHaveLength(8);
+    expect(stops.at(-1)).toBe(2142);
   });
 
   it.each([

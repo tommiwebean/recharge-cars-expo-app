@@ -15,8 +15,11 @@ export type CarouselLayout = {
   padding: number;
   /**
    * The scroll offsets where the row comes to rest, in order: one per card, which brings the card
-   * to the start of the window, clamped to the end of the row, and the end itself, so that the last
-   * card can always be reached. A row that does not scroll has the one stop 0.
+   * to the start of the window, clamped to the end of the row so that the last card can always be
+   * reached. Cards past the end share its stop, so every stop has a card for its pagination dot to
+   * name. In a window narrower than a card and its padding, the end lies past the last stop; iOS
+   * and Android come to rest there too (ScrollView's `snapToEnd`). A row that does not scroll has
+   * the one stop 0.
    */
   stops: readonly number[];
   /** Whether the row is wider than the window; false until the window has been measured. */
@@ -43,7 +46,7 @@ export function carouselLayout(viewportWidth: number, cardCount: number): Carous
   const scrolls = viewportWidth > 0 && rowWidth > viewportWidth;
   const end = rowWidth - viewportWidth;
   const starts = Array.from({ length: cardCount }, (_, index) => index * (cardWidth + gap));
-  const stops = scrolls ? [...new Set([...starts.map((start) => Math.min(start, end)), end])] : [0];
+  const stops = scrolls ? [...new Set(starts.map((start) => Math.min(start, end)))] : [0];
 
   return { viewportWidth, cardWidth, gap, padding, stops, scrolls };
 }
