@@ -75,6 +75,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   undo a change to it: a test changes only the next answer, with `mockResolvedValueOnce`.
 - A web test of where the focus goes makes `focus()` skip disabled elements, as browsers do: jsdom
   focuses a disabled button that has a `tabindex`, and React Native Web gives it one.
+- jsdom matches `:focus-visible` for every focus, the keyboard's and a mouse press's alike. A web
+  test of a mouse press makes it match nothing, as `CarCarousel.test.web.tsx` does; the browser
+  checks test the real difference.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
   only raises coverage without checking behaviour is not worth adding.
 
@@ -93,6 +96,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   aborted request, invalid JSON) instead of changing the app.
 - A check scrolls a React Native scroll view by setting the element's `scrollLeft`: React Native
   Web replaces its `scrollTo` with React Native's.
+- A keyboard check presses Tab through the page and checks every stop, as `e2e/keyboard.spec.ts`
+  does: the focused element's name, its focus ring, and that neither the ring nor the card that
+  holds the focus lies outside the window or an element that clips it.
 - A test that causes console errors on purpose, as a failed load logs one, names them with
   `test.use({ expectedConsoleError: /…/ })`: one pattern, with alternatives for several errors.
   Any other console error still fails the test.
