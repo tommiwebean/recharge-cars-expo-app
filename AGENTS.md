@@ -345,6 +345,13 @@ in this project: a one-line headline, what happened, and the fix.
   and `role` and `aria-label` are not among those props. React Native Testing Library renders every
   view. _Fix:_ `collapsable={false}` on such a container, and a check of the device's accessibility
   tree (`adb shell uiautomator dump`, `maestro hierarchy`).
+- **TalkBack read the carousel in rows across the cards.** Swiping on from the first card's body
+  type reached the second card's body type, and only then the first card's name. Each card's view
+  held only a width, so React Native's renderer flattened it, and every card's texts and links
+  shared one parent. Android orders a view's children by position for accessibility: top to bottom,
+  then left to right. iOS keeps the children of each native view together
+  (`shouldGroupAccessibilityChildren`), so a flattened card loses its group there too. _Fix:_
+  `collapsable={false}` on each card's view, which a test checks.
 - **A vertical scroll view of React Native Web hides what is wider than itself.** It sets
   `overflow-x: hidden`, so content wider than a narrow window, inside the page's `role="main"`
   scroll view, was cut off without making the page scroll sideways. _Fix:_ the reflow check also

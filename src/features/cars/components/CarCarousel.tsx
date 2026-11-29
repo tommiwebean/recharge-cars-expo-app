@@ -129,11 +129,17 @@ type ItemProps = {
   onFocus: RevealCard | undefined;
 };
 
-/** A card of the row. Its props change only with the window, never with the scroll position. */
+/**
+ * A card of the row. Its props change only with the window, never with the scroll position.
+ *
+ * collapsable={false} keeps its view: flattened, it would leave every card's texts and links in one
+ * parent, which iOS and Android read in rows across the cards.
+ */
 const CarouselItem = memo(function CarouselItem({ car, index, width, layout, onFocus }: ItemProps) {
   return (
     <View
       {...semantics.item}
+      collapsable={false}
       style={{ width }}
       onFocus={onFocus && ((event) => onFocus(event, index))}
     >

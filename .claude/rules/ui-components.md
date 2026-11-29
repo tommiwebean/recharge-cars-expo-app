@@ -56,6 +56,9 @@ paths:
 - A view that only gives its children a role or a name, such as a radio group or a tab list, has
   `collapsable={false}`. React Native's renderer flattens a view that no other prop keeps, and its
   role and name go with it.
+- So does a view that holds one item of a row, such as a card of the carousel. Flattened, the
+  items' texts and links would share one parent, which screen readers read in rows across the
+  items.
 - Pagination dots are a `PaginationDots`, one for each stop of a row, each named
   "{page}, {n} of {total}". Each platform presents them its own way: on Android as tabs in a tab
   list; on iOS as buttons, because React Native gives the tab role no trait there; on the web as
