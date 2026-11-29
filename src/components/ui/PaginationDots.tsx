@@ -17,6 +17,9 @@ import { hoverFeedback, pressFeedback } from './feedback';
 //   be pressed. The dots are buttons, each selected or not, as in React Navigation's tab bar.
 // - Web: tabs would promise tab panels and arrow keys, so the dots are buttons in a named group,
 //   and the dot of the page in view is the current one.
+// The dots are not one adjustable element, as iOS's page control is: a dot leads straight to its
+// car, and React Native hands VoiceOver's swipe to JavaScript only after VoiceOver has read the
+// old value, so the new place could be heard twice.
 const semantics = Platform.select({
   ios: {
     group: () => ({}),

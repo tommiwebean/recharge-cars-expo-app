@@ -57,6 +57,49 @@ Any lint warning fails `npm run lint`.
 The native end-to-end flows run with [Maestro](https://maestro.dev) against release builds on an
 iOS Simulator and an Android Emulator; [`.maestro/README.md`](.maestro/README.md) explains how.
 
+## Accessibility
+
+The target is WCAG 2.2 level AA on iOS, Android and the web.
+
+**Checked on every pull request:**
+
+- axe checks the car list in each of its states (loading, loaded, filtered, empty and failed),
+  the car pages and the not-found page against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in a
+  desktop and a phone viewport.
+- The keyboard moves through every control in visual order, each with a visible focus ring that
+  nothing hides, and keeps its focus when Previous or Next cars is disabled at the end of the row
+  (`e2e/keyboard.spec.ts`, `e2e/carousel.spec.ts`).
+- At 320 × 256 CSS pixels, no page scrolls sideways or cuts text (1.4.10), and with the text
+  spacing of 1.4.12, no text is cut (`e2e/reflow.spec.ts`).
+- Every text colour has a contrast of at least 4.5:1, and every indicator at least 3:1, against
+  the background and under the pointer (`src/theme/__tests__/colors.test.ts`).
+- The component tests check each control's role, name and state on iOS, Android and the web, and
+  that nothing moves when the system asks for reduced motion.
+
+**Checked by hand**, with VoiceOver on an iPhone (in Expo Go) and with TalkBack 16 on the Android
+Emulator (Android 16):
+
+- Every control can be reached, with its role, name and state.
+- The filter's result and a failed load are announced without moving the focus.
+- The list's heading, "Recharge cars", names the screen and is read first.
+- Each card is read whole, from its body type to its SHOP link, before the next one. The audit
+  found TalkBack reading the row across the cards, because React Native had merged the cards'
+  views into one; each card now keeps its own view.
+
+**Platform choices:**
+
+- The filter's chips are radio buttons in a radio group on iOS and Android, and toggle buttons in
+  a named group on the web, where a radio group would promise the arrow keys.
+- Each pagination dot names its car and its place, as "XC60 Recharge plug-in hybrid, 2 of 8". The
+  dots are buttons on iOS, where React Native gives the tab role no trait, tabs in a tab list on
+  Android, and buttons in a named group on the web, with the dot in view as the current one.
+- One adjustable element, as iOS's page control, was tried in place of the dots and not kept. A
+  dot leads straight to its car. React Native hands VoiceOver's swipe to the app only after
+  VoiceOver has read the old value, so the new place would need an announcement of its own and
+  could be heard twice.
+- LEARN and SHOP name their car, as "Learn about XC40 Recharge pure electric", so each link makes
+  sense on its own.
+
 ## How the work is done
 
 The work is planned as issues with acceptance criteria and test lists, built test-first on its own
