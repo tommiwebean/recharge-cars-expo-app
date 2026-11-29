@@ -1,6 +1,6 @@
 import shippedCars from '../../../../public/api/cars.json';
 
-import { filterCars, filterStatus } from '../filterCars';
+import { bodyTypeFromParam, filterCars, filterStatus } from '../filterCars';
 import type { BodyType, Car } from '../types';
 
 // The shipped file holds valid cars, as the shipped data test checks.
@@ -24,5 +24,22 @@ describe('filterStatus', () => {
     ['Showing 1 car', 1, undefined],
   ])('says "%s"', (message, count, bodyType) => {
     expect(filterStatus(count, bodyType)).toBe(message);
+  });
+});
+
+describe('bodyTypeFromParam', () => {
+  const AVAILABLE: readonly BodyType[] = ['suv', 'estate', 'sedan'];
+
+  it('takes a body type of the cars from the address', () => {
+    expect(bodyTypeFromParam('sedan', AVAILABLE)).toBe('sedan');
+  });
+
+  it.each<[string, string | string[] | undefined, readonly BodyType[]]>([
+    ['an unknown value', 'truck', AVAILABLE],
+    ['a repeated value', ['sedan', 'suv'], AVAILABLE],
+    ['no value', undefined, AVAILABLE],
+    ['a body type that no car has', 'sedan', ['suv', 'estate']],
+  ])('takes no body type, so every car, from %s', (_case, value, available) => {
+    expect(bodyTypeFromParam(value, available)).toBeUndefined();
   });
 });
