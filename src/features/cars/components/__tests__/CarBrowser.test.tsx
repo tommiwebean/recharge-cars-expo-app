@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { AccessibilityInfo, Dimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions } from 'react-native';
 
 import shippedCars from '../../../../../public/api/cars.json';
+import { theme } from '@/theme';
 
 import type { Car } from '../../types';
 import { CarBrowser } from '../CarBrowser';
@@ -107,5 +108,39 @@ describe('the body type filter', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
 
     expect(screen.getByTestId('car-row')).toHaveProp('snapToOffsets', DESKTOP_STOPS);
+  });
+});
+
+describe('a new result of the filter', () => {
+  /** Replaces Animated.timing with an animation whose start a test can watch. */
+  function watchTiming() {
+    const animation = { start: jest.fn(), stop: jest.fn(), reset: jest.fn() };
+    return jest.spyOn(Animated, 'timing').mockReturnValue(animation);
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('fades in', async () => {
+    const timing = watchTiming();
+    await render(<Browser />);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sedan' }));
+
+    expect(timing).toHaveBeenCalledWith(expect.anything(), {
+      toValue: 1,
+      duration: theme.motion.fadeIn,
+      useNativeDriver: true,
+    });
+  });
+
+  it('is not a new result when the chosen chip is pressed again, so nothing fades', async () => {
+    const timing = watchTiming();
+    await render(<Browser />);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
+
+    expect(timing).not.toHaveBeenCalled();
   });
 });
