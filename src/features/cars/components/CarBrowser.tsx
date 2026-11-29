@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
 
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
+import { useFadeIn } from '@/hooks/useFadeIn';
 
 import { bodyTypesOf } from '../bodyTypes';
 import { bodyTypeFromParam, filterCars, filterStatus } from '../filterCars';
@@ -34,8 +35,11 @@ export function CarBrowser({ cars, bodyType: param, onChooseBodyType }: Props) {
   const bodyTypes = useMemo(() => bodyTypesOf(cars), [cars]);
   const bodyType = bodyTypeFromParam(param, bodyTypes);
   const shown = useMemo(() => filterCars(cars, bodyType), [cars, bodyType]);
+  const { opacity, fadeIn } = useFadeIn();
 
   function choose(next: BodyType | undefined) {
+    // Pressing the chosen chip again changes nothing, so nothing fades.
+    if (next !== bodyType) fadeIn();
     onChooseBodyType(next);
     setChosen(true);
   }
@@ -50,8 +54,10 @@ export function CarBrowser({ cars, bodyType: param, onChooseBodyType }: Props) {
       <VisuallyHidden>
         <StatusMessage message={chosen ? filterStatus(shown.length, bodyType) : undefined} />
       </VisuallyHidden>
-      {/* A new key mounts the carousel again, at its first card. */}
-      <CarCarousel key={bodyType ?? 'all'} cars={shown} width={measuredWidth ?? windowWidth} />
+      {/* A new result fades in, and a new key mounts the carousel again, at its first card. */}
+      <Animated.View style={{ opacity }}>
+        <CarCarousel key={bodyType ?? 'all'} cars={shown} width={measuredWidth ?? windowWidth} />
+      </Animated.View>
     </View>
   );
 }
