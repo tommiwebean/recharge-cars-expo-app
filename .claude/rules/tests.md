@@ -55,6 +55,10 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
   `onError` reads `{ nativeEvent: { error } }`, so a test fires
   `fireEvent(image, 'error', { nativeEvent: { error: '…' } })`.
 - App-level tests live in `src/__tests__/`, because every file in `src/app/` is a route.
+- A test of what the address holds checks the parameters that the screen reads,
+  `getSearchParams()` from `renderRouter`. On iOS and Android, Expo Router's route info writes a
+  cleared parameter as "undefined", so `getPathnameWithParams()` shows `?bodyType=undefined`; the
+  browser checks test the web's address.
 - A test that needs the app's layout around a screen of its own renders
   `renderRouter({ _layout: rootLayout, index: Screen })` with the imported layout module; a folder
   context would read `+html.tsx` as a route.
