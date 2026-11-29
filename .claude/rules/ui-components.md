@@ -49,6 +49,11 @@ paths:
   On the web a disabled button leaves the focus order, so a press that disables its own button
   hands the focus to another control with `useFocusHandover` (2.4.3). The handover waits for the
   render that disables the button, because the other control may be disabled until then.
+- Pagination dots are a `PaginationDots`, one for each stop of a row, each named
+  "{page}, {n} of {total}". Each platform presents them its own way: on Android as tabs in a tab
+  list; on iOS as buttons, because React Native gives the tab role no trait there; on the web as
+  buttons in a named group, with `aria-current` on the dot in view, because tabs would promise tab
+  panels and arrow keys. The dot in view is larger as well as darker (1.4.1).
 
 ## Loading
 

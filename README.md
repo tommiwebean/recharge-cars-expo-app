@@ -48,7 +48,7 @@ app and are public, so they never hold a secret.
 | `npm run lint`          | ESLint, including type-aware rules for promises and errors           |
 | `npm run format`        | Prettier, writing in place (`npm run format:check` only reports)     |
 | `npm run lint:unused`   | Unused files, exports and dependencies (knip)                        |
-| `npm test`              | Unit and component tests (Jest) for iOS and the web                  |
+| `npm test`              | Unit and component tests (Jest) for iOS, Android and the web         |
 | `npm run test:coverage` | The tests with coverage; fails below the thresholds                  |
 | `npm run test:e2e`      | Browser checks with Playwright and axe against the static web export |
 

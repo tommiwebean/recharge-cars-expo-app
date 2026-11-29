@@ -3,6 +3,8 @@ paths:
   - '**/__tests__/**'
   - '**/*.test.ts'
   - '**/*.test.tsx'
+  - '**/*.test.android.ts'
+  - '**/*.test.android.tsx'
   - '**/*.test.web.ts'
   - '**/*.test.web.tsx'
   - 'jest.config.js'
@@ -20,14 +22,18 @@ paths:
 
 A bug fix starts with a test that reproduces the bug. Error cases belong to every test list.
 
-## Two projects
+## Three projects
 
 - `Foo.test.tsx` runs in the **ios** project with React Native Testing Library: roles, names and
-  states as iOS and Android expose them.
+  states as iOS exposes them, and Android too wherever it presents a control the same way.
+- `Foo.test.android.tsx` runs in the **android** project, which runs nothing else: it checks a
+  control that Android presents differently from iOS, such as the pagination dots, which are tabs
+  there. `Platform.select` picks iOS in the ios project and Android in this one.
 - `Foo.test.web.tsx` runs in the **web** project with React Testing Library: React Native Web
   renders real DOM elements into jsdom, so the test checks what a browser gets (`<h1>`, `<a href>`,
   `aria-pressed`, `alt=""`).
-- The platform suffix comes after `test`; `Foo.web.test.tsx` would run in both projects.
+- The platform suffix comes after `test`: `Foo.web.test.tsx` and `Foo.android.test.tsx` would run
+  in the ios project, never on their own platform.
 - Web tests render components with React Testing Library; Expo Router's `Link` renders on its own.
   A component that needs a route tree, such as one with `Head`, renders through `renderRouter`
   from `expo-router/testing-library`, with the provider that the app's entry adds:
@@ -64,7 +70,9 @@ A bug fix starts with a test that reproduces the bug. Error cases belong to ever
 - Jest's `ScrollView` mock puts its methods on the prototype, so a test of where a control scrolls
   the row spies on `ScrollView.prototype.scrollTo`.
 - A test of reduced motion mocks `AccessibilityInfo.isReduceMotionEnabled` on iOS and Android, and
-  stubs `window.matchMedia` on the web, which jsdom lacks.
+  stubs `window.matchMedia` on the web, which jsdom lacks. React Native's Jest setup mocks
+  `AccessibilityInfo` already, so `jest.spyOn` returns that mock, and `jest.restoreAllMocks` cannot
+  undo a change to it: a test changes only the next answer, with `mockResolvedValueOnce`.
 - A web test of where the focus goes makes `focus()` skip disabled elements, as browsers do: jsdom
   focuses a disabled button that has a `tabindex`, and React Native Web gives it one.
 - Coverage is a safety net, not a goal: the thresholds are in `jest.config.js`, and a test that
