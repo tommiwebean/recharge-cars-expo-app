@@ -1,9 +1,10 @@
 import { Link, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronSmall } from '@/icons/ChevronSmall';
 import { theme } from '@/theme';
 
+import { isHovered, pressFeedback } from './feedback';
 import { inAppLinkRole } from './inAppLinkRole';
 
 type Props = {
@@ -26,27 +27,38 @@ export function ChevronLink({ href, label, description }: Props) {
         style={styles.target}
         aria-label={description === undefined ? undefined : `${label} ${description}`}
       >
-        <Text style={styles.label}>{label}</Text>
-        <ChevronSmall />
+        {(state) => (
+          <View style={[styles.inside, pressFeedback(state)]}>
+            <Text style={[styles.label, isHovered(state) && styles.underlined]}>{label}</Text>
+            <ChevronSmall />
+          </View>
+        )}
       </Pressable>
     </Link>
   );
 }
 
-// Each element takes one style object: Expo Router's Link with `asChild` rejects an array of styles
-// on its child.
+// Expo Router's Link with `asChild` rejects an array of styles on its child and drops a style
+// function, so the target takes one style object, and the feedback of the pointer and the press
+// goes inside it, through Pressable's state.
 const styles = StyleSheet.create({
   target: {
     minWidth: theme.sizes.touchTarget,
     minHeight: theme.sizes.touchTarget,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  inside: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.spacing.sm,
   },
   label: {
     ...theme.typography.link,
     color: theme.colors.text.link,
     textTransform: 'uppercase',
+  },
+  underlined: {
+    textDecorationLine: 'underline',
   },
 });

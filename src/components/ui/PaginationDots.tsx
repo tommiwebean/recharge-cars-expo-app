@@ -9,6 +9,8 @@ import {
 
 import { theme } from '@/theme';
 
+import { hoverFeedback, pressFeedback } from './feedback';
+
 // Each platform presents the dots in its own way (WCAG 4.1.2):
 // - Android: tabs in a tab list, each selected or not.
 // - iOS: React Native gives the tab role no trait there, so VoiceOver would not say that a dot can
@@ -63,7 +65,7 @@ export function PaginationDots({ label, pages, activeIndex, onSelect, style }: P
           {...semantics.dot(index === activeIndex)}
           aria-label={`${page}, ${index + 1} of ${pages.length}`}
           onPress={() => onSelect(index)}
-          style={styles.target}
+          style={(state) => [styles.target, hoverFeedback(state), pressFeedback(state)]}
         >
           <View style={[styles.dot, index === activeIndex && styles.active]} />
         </Pressable>
@@ -84,6 +86,8 @@ const styles = StyleSheet.create({
     height: theme.sizes.dotTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    // The round dot gets a round background under the pointer.
+    borderRadius: theme.sizes.dotTarget / 2,
   },
   dot: {
     width: theme.sizes.dotInactive,

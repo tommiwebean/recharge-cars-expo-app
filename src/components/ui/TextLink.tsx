@@ -1,8 +1,9 @@
 import { Link, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { theme } from '@/theme';
 
+import { hoverFeedback, pressFeedback } from './feedback';
 import { inAppLinkRole } from './inAppLinkRole';
 
 type Props = {
@@ -20,19 +21,27 @@ export function TextLink({ href, children, dismissTo = false }: Props) {
   return (
     <Link href={href} asChild role={inAppLinkRole} dismissTo={dismissTo}>
       <Pressable style={styles.target}>
-        <Text style={styles.label}>{children}</Text>
+        {(state) => (
+          <View style={[styles.inside, hoverFeedback(state), pressFeedback(state)]}>
+            <Text style={styles.label}>{children}</Text>
+          </View>
+        )}
       </Pressable>
     </Link>
   );
 }
 
-// Each element takes one style object: Expo Router's Link with `asChild` rejects an array of styles
-// on its child.
+// Expo Router's Link with `asChild` rejects an array of styles on its child and drops a style
+// function, so the target takes one style object, and the feedback of the pointer and the press
+// goes on a view inside it, through Pressable's state.
 const styles = StyleSheet.create({
   target: {
     minWidth: theme.sizes.touchTarget,
     minHeight: theme.sizes.touchTarget,
     alignSelf: 'flex-start',
+  },
+  inside: {
+    flexGrow: 1,
     justifyContent: 'center',
   },
   label: {

@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 
 import { theme } from '@/theme';
 
+import { hoverFeedback, pressFeedback } from './feedback';
+
 type Props = {
   /** The accessible name, which says what the button does, as "Next cars". */
   label: string;
@@ -26,7 +28,7 @@ export function IconButton({ label, onPress, disabled = false, children, ref }: 
       aria-label={label}
       disabled={disabled}
       onPress={onPress}
-      style={styles.button}
+      style={(state) => [styles.button, hoverFeedback(state), pressFeedback(state)]}
     >
       <View aria-hidden>{children}</View>
     </Pressable>
@@ -39,5 +41,7 @@ const styles = StyleSheet.create({
     minHeight: theme.sizes.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    // The round icon gets a round background under the pointer.
+    borderRadius: theme.sizes.touchTarget / 2,
   },
 });

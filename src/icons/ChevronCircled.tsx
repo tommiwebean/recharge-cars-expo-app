@@ -16,9 +16,10 @@ type Props = { direction: keyof typeof CHEVRONS; disabled?: boolean };
 
 /**
  * The design's circled chevron (`docs/chevron-circled.svg` in the brief), for the previous and next
- * buttons. The button names itself, so the icon is hidden from assistive technology; the wrapping
- * view carries `aria-hidden`, because React Native turns that into the iOS and Android equivalents
- * only on its own views.
+ * buttons. The design fills the circle with white; here it is open, which looks the same on the
+ * page and lets the button's background show through under the pointer. The button names itself,
+ * so the icon is hidden from assistive technology; the wrapping view carries `aria-hidden`, because
+ * React Native turns that into the iOS and Android equivalents only on its own views.
  */
 export function ChevronCircled({ direction, disabled = false }: Props) {
   const color = disabled ? theme.colors.indicator.controlDisabled : theme.colors.indicator.control;
@@ -26,7 +27,7 @@ export function ChevronCircled({ direction, disabled = false }: Props) {
   return (
     <View aria-hidden>
       <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-        <Circle cx={20} cy={20} r={18.5} fill={theme.colors.background} stroke={color} />
+        <Circle cx={20} cy={20} r={18.5} fill="none" stroke={color} />
         <Path
           d={CHEVRONS[direction]}
           fill="none"

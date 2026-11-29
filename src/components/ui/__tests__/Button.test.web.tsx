@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { Button } from '../Button';
+import { HOVERED_BACKGROUND, PRESSED_TRANSFORM } from './webFeedback';
 
 describe('Button on the web', () => {
   it('calls onPress when clicked', () => {
@@ -43,5 +44,32 @@ describe('Button on the web', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Trying again…' }));
 
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('gets a light background under the pointer, and shrinks a little while pressed', () => {
+    render(<Button label="Try again" onPress={jest.fn()} />);
+    const button = screen.getByRole('button', { name: 'Try again' });
+
+    fireEvent.mouseEnter(button);
+    expect(getComputedStyle(button).backgroundColor).toBe(HOVERED_BACKGROUND);
+
+    fireEvent.mouseDown(button);
+    expect(getComputedStyle(button).transform).toBe(PRESSED_TRANSFORM);
+
+    fireEvent.mouseUp(button);
+    fireEvent.mouseLeave(button);
+    expect(getComputedStyle(button).transform).toBe('');
+    expect(getComputedStyle(button).backgroundColor).not.toBe(HOVERED_BACKGROUND);
+  });
+
+  it('stays as it is under the pointer and when pressed while busy', () => {
+    render(<Button label="Try again" busy busyLabel="Trying again" onPress={jest.fn()} />);
+    const button = screen.getByRole('button', { name: 'Trying again' });
+
+    fireEvent.mouseEnter(button);
+    fireEvent.mouseDown(button);
+
+    expect(getComputedStyle(button).backgroundColor).not.toBe(HOVERED_BACKGROUND);
+    expect(getComputedStyle(button).transform).toBe('');
   });
 });

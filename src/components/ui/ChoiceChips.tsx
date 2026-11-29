@@ -10,6 +10,8 @@ import {
 
 import { theme } from '@/theme';
 
+import { hoverFeedback, isHovered, pressFeedback } from './feedback';
+
 // Each platform presents the chips as it presents a single choice (WCAG 4.1.2): iOS and Android as
 // radio buttons in a radio group, each checked or not. On the web, a radio group would promise
 // moving between the choices with the arrow keys, so the chips are toggle buttons in a group, each
@@ -66,9 +68,26 @@ export function ChoiceChips<Value extends string>({
             key={option.value}
             {...semantics.chip(chosen)}
             onPress={() => onSelect(option.value)}
-            style={[styles.chip, chosen && styles.chosenChip]}
+            // The chosen chip is filled, so it underlines its label under the pointer instead of
+            // taking the light background of the others.
+            style={(state) => [
+              styles.chip,
+              chosen && styles.chosenChip,
+              !chosen && hoverFeedback(state),
+              pressFeedback(state),
+            ]}
           >
-            <Text style={[styles.label, chosen && styles.chosenLabel]}>{option.label}</Text>
+            {(state) => (
+              <Text
+                style={[
+                  styles.label,
+                  chosen && styles.chosenLabel,
+                  chosen && isHovered(state) && styles.underlined,
+                ]}
+              >
+                {option.label}
+              </Text>
+            )}
           </Pressable>
         );
       })}
@@ -103,5 +122,8 @@ const styles = StyleSheet.create({
   // The colours of a chip, the other way round: the same contrast.
   chosenLabel: {
     color: theme.colors.background,
+  },
+  underlined: {
+    textDecorationLine: 'underline',
   },
 });

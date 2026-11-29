@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '@/theme';
 
+import { pressFeedback } from './feedback';
+
 export type ButtonProps = {
   label: string;
   onPress: () => void;
@@ -25,7 +27,8 @@ export function Button({ label, onPress, busy = false, busyLabel = label }: Butt
       onPress={() => {
         if (!busy) onPress();
       }}
-      style={busy ? styles.busyButton : styles.button}
+      // A busy button ignores presses, so it does not shrink either.
+      style={(state) => (busy ? styles.busyButton : [styles.button, pressFeedback(state)])}
     >
       <Text style={busy ? styles.busyLabel : styles.label}>{busy ? busyLabel : label}</Text>
     </Pressable>
