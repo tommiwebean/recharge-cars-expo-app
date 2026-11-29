@@ -77,3 +77,66 @@ test.describe('the body type filter', () => {
     await expect(page.getByRole('button', { name: / of 4$/ })).toHaveCount(desktop ? 0 : 4);
   });
 });
+
+test.describe('the body type in the address', () => {
+  test('opens the list filtered from a link to /?bodyType=sedan, without a hydration error', async ({
+    page,
+  }) => {
+    await page.goto('/?bodyType=sedan');
+
+    await expect(chip(page, 'Sedan')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards(page)).toHaveCount(2);
+    // A link chooses nothing on the page, so nothing is announced.
+    await expect(status(page, 'Showing')).toHaveCount(0);
+  });
+
+  test('shows every car for a body type that it does not know, and leaves the address as it is', async ({
+    page,
+  }) => {
+    await page.goto('/?bodyType=truck');
+
+    await expect(chip(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards(page)).toHaveCount(8);
+    await expect(page).toHaveURL(/\/\?bodyType=truck$/);
+  });
+
+  test('puts a choice in the address without a history entry, and All takes it out', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(cards(page)).toHaveCount(8);
+    const entries = await page.evaluate(() => window.history.length);
+
+    await chip(page, 'SUV').click();
+    await expect(page).toHaveURL(/\/\?bodyType=suv$/);
+    await chip(page, 'All').click();
+    await expect(page).toHaveURL(/\/$/);
+
+    expect(await page.evaluate(() => window.history.length)).toBe(entries);
+  });
+});
+
+test.describe('leaving a filtered list', () => {
+  test('“Back to all cars” starts the list unfiltered', async ({ page }) => {
+    await page.goto('/?bodyType=sedan');
+    await page.getByRole('link', { name: 'Learn about S90 Recharge plug-in hybrid' }).click();
+
+    await page.getByRole('link', { name: 'Back to all cars' }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(chip(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards(page)).toHaveCount(8);
+  });
+
+  test('the browser’s back button returns to the list with its filter', async ({ page }) => {
+    await page.goto('/?bodyType=sedan');
+    await page.getByRole('link', { name: 'Learn about S90 Recharge plug-in hybrid' }).click();
+    await expect(page).toHaveURL(/\/learn\/s90-recharge$/);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/\?bodyType=sedan$/);
+    await expect(chip(page, 'Sedan')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards(page)).toHaveCount(2);
+  });
+});

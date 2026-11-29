@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 
 import shippedCars from '../../../../../public/api/cars.json';
 
@@ -7,6 +8,12 @@ import { CarBrowser } from '../CarBrowser';
 
 // The shipped file holds valid cars, as the shipped data test checks.
 const cars = shippedCars as Car[];
+
+/** The browser with its body type in state, where the car list keeps it in the address. */
+function Browser() {
+  const [bodyType, setBodyType] = useState<string>();
+  return <CarBrowser cars={cars} bodyType={bodyType} onChooseBodyType={setBodyType} />;
+}
 
 beforeEach(() => {
   // jsdom has no media queries; this browser has no preference for reduced motion.
@@ -18,7 +25,7 @@ beforeEach(() => {
 
 describe('the body type filter on the web', () => {
   it('presses the chosen chip and says what it shows in a status region there from the start', () => {
-    render(<CarBrowser cars={cars} />);
+    render(<Browser />);
     const region = screen.getByRole('status');
     expect(region.textContent).toBe('');
 

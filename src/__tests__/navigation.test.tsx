@@ -35,6 +35,30 @@ describe('returning to the car list on iOS and Android', () => {
     expect(testRouter.canGoBack()).toBe(false);
   });
 
+  it('returns with the back gesture to the list as it was, with its filter', async () => {
+    const app = await renderRouter('./src/app', { initialUrl: '/' });
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Sedan' }));
+    await testRouter.push('/learn/s90-recharge');
+
+    await testRouter.back();
+
+    expect(stackOf(app)).toEqual(['index']);
+    expect(await screen.findByRole('radio', { name: 'Sedan' })).toBeChecked();
+    expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(2);
+  });
+
+  it('starts the list unfiltered with "Back to all cars", as the web does', async () => {
+    const app = await renderRouter('./src/app', { initialUrl: '/' });
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Sedan' }));
+    await testRouter.push('/learn/s90-recharge');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Back to all cars' }));
+
+    expect(stackOf(app)).toEqual(['index']);
+    expect(await screen.findByRole('radio', { name: 'All' })).toBeChecked();
+    expect(screen.getAllByRole('button', { name: /^Learn about / })).toHaveLength(8);
+  });
+
   it('opens a deep-linked car page on top of the list, and returns to it', async () => {
     const app = await renderRouter('./src/app', { initialUrl: '/learn/xc90-recharge' });
     expect(stackOf(app)).toEqual(['index', 'learn/[id]']);
